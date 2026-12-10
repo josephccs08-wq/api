@@ -1,16 +1,26 @@
 {
-  "name": "gobiz-merchant-rest-api-vercel",
-  "version": "1.1.0",
-  "description": "REST API tanpa login/daftar akun web untuk login GoBiz (OTP / Email+Password), refresh token, cek token, cek history keuangan, dan konversi QRIS statis ke dinamis bernominal di Vercel.",
+  "name": "gobiz-qris-neo-brutalist-api",
+  "version": "1.5.0",
+  "description": "Node.js + Express REST API dan Web UI Neo-Brutalist Minimalis untuk GoBiz Auth, Riwayat Transaksi, dan Konversi QRIS Bernominal EMVCo (Vercel Ready)",
   "main": "api/index.js",
   "scripts": {
     "start": "node api/index.js",
-    "dev": "node api/index.js"
+    "dev": "node --watch api/index.js"
+  },
+  "engines": {
+    "node": ">=18.0.0"
   },
   "dependencies": {
     "express": "^4.21.2"
   },
-  "engines": {
-    "node": ">=18.0.0"
-  }
+  "keywords": [
+    "gobiz",
+    "qris",
+    "emvco",
+    "crc16",
+    "express",
+    "vercel",
+    "neo-brutalist"
+  ],
+  "license": "MIT"
 }

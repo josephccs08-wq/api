@@ -1,14 +1,32 @@
-# GoBiz Merchant REST API & QRIS Dynamic Generator (Vercel Ready v1.1)
+# GoBiz + QRIS Neo-Brutalist API & Web UI (v1.5.0)
 
-Proyek REST API siap deploy ke **Vercel** tanpa mekanisme login/daftar akun web terpisah, dilengkapi batas waktu request (*timeout*) agar tidak menggantung serta struktur entry point `api/index.js` dan `vercel.json`.
+Proyek **Node.js + Express** yang menyediakan REST API dan Web UI bergaya **Neo-Brutalist Minimalis** untuk autentikasi GoBiz, pengambilan riwayat transaksi (JSON maupun Next.js RSC stream), serta konversi QRIS statis ke QRIS dinamis bernominal berbasis standar **EMVCo TLV** dan checksum **CRC16-CCITT**.
 
-## Fitur
-1. Login melalui Nomor HP (OTP) maupun Email + Password dengan `client_id` default `go-biz-web-new`.
-2. Refresh `access_token` menggunakan `refresh_token`.
-3. Pengecekan apakah `access_token` masih dapat digunakan.
-4. Pengecekan history keuangan / transaksi merchant menggunakan `access_token`.
-5. Konversi QRIS statis menjadi QRIS dinamis bernominal beserta perhitungan ulang CRC16-CCITT.
+## Fitur Utama v1.5
+- **Default Config GoBiz**: `client_id: "go-biz-web-new"`, `app_version: "platform-v3.131.0-93e290ae"`, `https://api.gobiz.co.id`, dan `https://portal.gofoodmerchant.co.id`.
+- **Timeout & Normalisasi**: Request menggunakan `AbortController`, normalisasi nomor HP + `country_code` (default `62`), serta inspeksi token JWT/opaque.
+- **Parser Transaksi Fleksibel**: Mendukung respons JSON maupun Next.js RSC stream (`text/x-component`) lengkap dengan ringkasan `total_transactions`, `total_gross_amount`, dan `total_merchant_share`.
+- **Konverter QRIS EMVCo**: Mengubah tag `01` menjadi `12` (dinamis), menyisipkan nominal tag `54` serta opsional fee (`55`/`56`/`57`), dan menghitung ulang checksum `CRC16-CCITT` (`6304`).
+- **Web UI Neo-Brutalist Minimalis**: Border hitam tebal, bayangan offset solid, palet kuning/mint/putih/hitam, penyimpanan token otomatis di `localStorage`, tombol reset token, pratinjau QR code, serta konsol JSON dengan tombol salin.
 
-## Cara Deploy ke Vercel
-1. Ekstrak file ZIP ini ke folder proyek Anda.
-2. Jalankan `npm install` lalu `vercel --prod` (atau hubungkan folder/repositori ke dashboard Vercel).
+## Endpoint REST API
+- `GET /api/health`
+- `POST /api/auth/otp/request`
+- `POST /api/auth/otp/verify`
+- `POST /api/auth/check-token`
+- `POST /api/auth/refresh`
+- `GET` & `POST /api/transactions/history`
+- `GET` & `POST /api/qris/nominal`
+
+## Menjalankan Secara Lokal
+```bash
+npm install
+npm run dev
+```
+Buka `http://localhost:3000` di browser.
+
+## Deploy ke Vercel
+1. Push seluruh folder proyek ke repository GitHub/GitLab/Bitbucket.
+2. Import repository ke **Vercel** (framework preset: **Other** atau **Node.js**).
+3. Pastikan `vercel.json` mengarahkan `/api/(.*)` ke `/api/index.js` dan rute lain ke `/public/index.html`.
+4. Klik **Deploy**—proyek siap diakses di domain Vercel Anda.

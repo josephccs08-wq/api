@@ -1,465 +1,924 @@
 <!DOCTYPE html>
 <html lang="id">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>GoBiz Merchant REST API & QRIS Dynamic Generator</title>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>GOBIZ + QRIS STUDIO // NEO-BRUTALIST v1.5</title>
   <style>
-    * { box-sizing: border-box; font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; }
-    body {
+    :root {
+      --bg: #f5f3eb;
+      --surface: #ffffff;
+      --ink: #0a0a0a;
+      --yellow: #ffe600;
+      --mint: #5ef2b5;
+      --coral: #ff6b6b;
+      --border: 3px solid #0a0a0a;
+      --shadow: 5px 5px 0px #0a0a0a;
+      --shadow-sm: 3px 3px 0px #0a0a0a;
+      --mono: "JetBrains Mono", "Fira Code", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    }
+
+    * {
+      box-sizing: border-box;
       margin: 0;
-      background: #0b0b0d;
-      color: #f4f4f6;
+      padding: 0;
+    }
+
+    body {
+      background-color: var(--bg);
+      color: var(--ink);
+      font-family: var(--mono);
+      font-size: 14px;
       line-height: 1.5;
-    }
-    .container {
-      max-width: 980px;
-      margin: 0 auto;
-      padding: 20px 16px 48px 16px;
-    }
-    header {
-      border: 2px solid #ffffff;
-      background: #141418;
       padding: 16px;
+    }
+
+    .container {
+      max-width: 1180px;
+      margin: 0 auto;
+    }
+
+    /* Top Status Bar */
+    .status-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      background: var(--yellow);
+      border: var(--border);
+      box-shadow: var(--shadow);
+      padding: 12px 16px;
       margin-bottom: 18px;
     }
-    header h1 {
-      margin: 0 0 6px 0;
+
+    .brand-title {
+      font-weight: 800;
       font-size: 18px;
-      letter-spacing: 0.4px;
+      letter-spacing: -0.02em;
     }
-    header p {
-      margin: 0;
+
+    .status-pills {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .pill {
+      background: var(--surface);
+      border: 2px solid var(--ink);
+      padding: 4px 10px;
       font-size: 12px;
-      color: #b8b8c4;
-    }
-    .badge {
-      display: inline-block;
-      margin-top: 10px;
-      padding: 4px 8px;
-      font-size: 11px;
-      background: #ffffff;
-      color: #000000;
       font-weight: 700;
     }
+
+    .pill.mint {
+      background: var(--mint);
+    }
+
+    .pill.coral {
+      background: var(--coral);
+    }
+
+    /* Token Bar */
+    .token-panel {
+      background: var(--surface);
+      border: var(--border);
+      box-shadow: var(--shadow);
+      padding: 14px 16px;
+      margin-bottom: 18px;
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 12px;
+      align-items: center;
+    }
+
+    @media (max-width: 720px) {
+      .token-panel {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .token-meta {
+      font-size: 12px;
+      color: #222;
+      margin-top: 6px;
+      word-break: break-all;
+    }
+
+    /* Navigation Tabs */
     .tabs {
       display: flex;
       flex-wrap: wrap;
-      gap: 8px;
-      margin-bottom: 16px;
+      gap: 10px;
+      margin-bottom: 18px;
     }
+
     .tab-btn {
-      padding: 9px 12px;
-      background: #18181e;
-      color: #e4e4ec;
-      border: 1px solid #3a3a48;
-      font-size: 12px;
-      font-weight: 700;
+      background: var(--surface);
+      color: var(--ink);
+      border: var(--border);
+      box-shadow: var(--shadow-sm);
+      padding: 10px 16px;
+      font-family: var(--mono);
+      font-weight: 800;
+      font-size: 13px;
       cursor: pointer;
+      text-transform: uppercase;
+      transition: transform 0.08s ease;
     }
+
+    .tab-btn:hover {
+      background: var(--mint);
+    }
+
     .tab-btn.active {
-      background: #ffffff;
-      color: #000000;
-      border-color: #ffffff;
+      background: var(--yellow);
+      box-shadow: var(--shadow);
+      transform: translate(-1px, -1px);
     }
-    .panel {
-      display: none;
-      background: #141418;
-      border: 1px solid #2e2e3a;
-      padding: 16px;
-      margin-bottom: 16px;
+
+    /* Grid Layout */
+    .main-grid {
+      display: grid;
+      grid-template-columns: 1.15fr 0.85fr;
+      gap: 18px;
+      align-items: start;
     }
-    .panel.active {
-      display: block;
+
+    @media (max-width: 920px) {
+      .main-grid {
+        grid-template-columns: 1fr;
+      }
     }
-    h2 {
-      margin: 0 0 12px 0;
+
+    .card {
+      background: var(--surface);
+      border: var(--border);
+      box-shadow: var(--shadow);
+      padding: 18px;
+      margin-bottom: 18px;
+    }
+
+    .card-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: var(--border);
+      padding-bottom: 10px;
+      margin-bottom: 14px;
+    }
+
+    .card-title {
       font-size: 15px;
-      border-bottom: 1px solid #2b2b36;
-      padding-bottom: 8px;
+      font-weight: 800;
+      text-transform: uppercase;
     }
+
+    .badge {
+      background: var(--yellow);
+      border: 2px solid var(--ink);
+      padding: 2px 8px;
+      font-size: 11px;
+      font-weight: 800;
+    }
+
+    .form-group {
+      margin-bottom: 12px;
+    }
+
+    .form-row {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+    }
+
+    @media (max-width: 560px) {
+      .form-row {
+        grid-template-columns: 1fr;
+      }
+    }
+
     label {
       display: block;
-      font-size: 11px;
-      color: #b2b2c2;
+      font-size: 12px;
+      font-weight: 800;
       margin-bottom: 4px;
+      text-transform: uppercase;
     }
+
     input, select, textarea {
       width: 100%;
+      font-family: var(--mono);
+      font-size: 13px;
       padding: 9px 10px;
-      margin-bottom: 12px;
-      background: #070709;
-      color: #38f29d;
-      border: 1px solid #3c3c4a;
-      font-size: 12px;
+      border: 2px solid var(--ink);
+      background: #fdfcf8;
+      color: var(--ink);
     }
+
+    input:focus, select:focus, textarea:focus {
+      outline: none;
+      background: #fffbe0;
+      box-shadow: 3px 3px 0px var(--ink);
+    }
+
     textarea {
-      min-height: 78px;
+      min-height: 82px;
       resize: vertical;
     }
-    button.action {
-      padding: 10px 14px;
-      background: #ffffff;
-      color: #000000;
-      border: none;
-      font-weight: 700;
-      font-size: 12px;
-      cursor: pointer;
-      margin-right: 8px;
-      margin-bottom: 8px;
-    }
-    button.action.sec {
-      background: #22222b;
-      color: #ffffff;
-      border: 1px solid #4d4d5e;
-    }
-    .result-box {
-      background: #101014;
-      border: 1px solid #2e2e3a;
-      padding: 14px;
-    }
-    .result-head {
+
+    .btn-row {
       display: flex;
-      justify-content: space-between;
-      align-items: center;
-      margin-bottom: 8px;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 8px;
+    }
+
+    button.btn {
+      font-family: var(--mono);
+      font-weight: 800;
       font-size: 12px;
-      color: #c8c8d4;
+      text-transform: uppercase;
+      padding: 10px 14px;
+      border: 2px solid var(--ink);
+      box-shadow: var(--shadow-sm);
+      cursor: pointer;
+      background: var(--yellow);
+      color: var(--ink);
     }
-    pre {
-      margin: 0;
-      background: #060608;
-      color: #38f29d;
-      padding: 12px;
-      border: 1px solid #262630;
+
+    button.btn:hover {
+      transform: translate(-1px, -1px);
+      box-shadow: var(--shadow);
+    }
+
+    button.btn:active {
+      transform: translate(2px, 2px);
+      box-shadow: none;
+    }
+
+    button.btn.mint {
+      background: var(--mint);
+    }
+
+    button.btn.coral {
+      background: var(--coral);
+    }
+
+    button.btn.white {
+      background: var(--surface);
+    }
+
+    .tab-pane {
+      display: none;
+    }
+
+    .tab-pane.active {
+      display: block;
+    }
+
+    /* Summary Metrics */
+    .metrics-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    @media (max-width: 600px) {
+      .metrics-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .metric-box {
+      border: 2px solid var(--ink);
+      padding: 10px;
+      background: var(--bg);
+    }
+
+    .metric-box:nth-child(1) { background: var(--yellow); }
+    .metric-box:nth-child(2) { background: var(--mint); }
+    .metric-box:nth-child(3) { background: #e8e6df; }
+
+    .metric-label {
       font-size: 11px;
-      white-space: pre-wrap;
-      word-break: break-all;
-      max-height: 420px;
-      overflow-y: auto;
+      font-weight: 800;
+      text-transform: uppercase;
     }
-    .doc-item {
-      border-bottom: 1px solid #262630;
-      padding: 12px 0;
+
+    .metric-val {
+      font-size: 16px;
+      font-weight: 800;
+      margin-top: 4px;
     }
-    .doc-item:last-child {
+
+    /* Table */
+    .table-wrap {
+      overflow-x: auto;
+      border: 2px solid var(--ink);
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 12px;
+    }
+
+    th, td {
+      border-bottom: 2px solid var(--ink);
+      border-right: 1px solid #ccc;
+      padding: 8px 10px;
+      text-align: left;
+      white-space: nowrap;
+    }
+
+    th {
+      background: var(--ink);
+      color: var(--surface);
+      text-transform: uppercase;
+      font-size: 11px;
+    }
+
+    tr:last-child td {
       border-bottom: none;
     }
+
+    /* QR Preview */
+    .qr-preview-box {
+      border: 2px solid var(--ink);
+      background: var(--bg);
+      padding: 14px;
+      margin-top: 14px;
+      display: none;
+    }
+
+    .qr-preview-box.visible {
+      display: block;
+    }
+
+    .qr-flex {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 16px;
+      align-items: center;
+    }
+
+    .qr-img-wrap {
+      background: #ffffff;
+      border: 2px solid var(--ink);
+      padding: 8px;
+      text-align: center;
+    }
+
+    .qr-img-wrap img {
+      display: block;
+      width: 170px;
+      height: 170px;
+    }
+
+    /* JSON Console */
+    pre.console-out {
+      background: #0f0f0f;
+      color: #5ef2b5;
+      border: 2px solid var(--ink);
+      padding: 12px;
+      font-size: 12px;
+      max-height: 440px;
+      overflow: auto;
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+
+    .endpoint-list {
+      list-style: none;
+      display: grid;
+      gap: 8px;
+    }
+
+    .endpoint-item {
+      border: 2px solid var(--ink);
+      padding: 8px 10px;
+      background: var(--bg);
+      font-size: 12px;
+    }
+
     .method {
       display: inline-block;
-      padding: 2px 6px;
-      font-size: 11px;
-      font-weight: 700;
-      background: #272734;
-      color: #38f29d;
-      border: 1px solid #3e3e52;
+      background: var(--yellow);
+      border: 1.5px solid var(--ink);
+      padding: 1px 6px;
+      font-weight: 800;
       margin-right: 6px;
     }
   </style>
 </head>
 <body>
   <div class="container">
-    <header>
-      <h1>GOBIZ MERCHANT REST API & QRIS DINAMIS</h1>
-      <p>Siap deploy di Vercel • Tanpa login/daftar akun web • Client ID default: <strong>go-biz-web-new</strong></p>
-      <span class="badge">VERCEL READY v1.1</span>
+    <!-- Top Status Bar -->
+    <header class="status-bar">
+      <div>
+        <div class="brand-title">GOBIZ + QRIS STUDIO // v1.5</div>
+        <div style="font-size: 11px; font-weight: 700;">NEO-BRUTALIST MINIMALIS • VERCEL READY</div>
+      </div>
+      <div class="status-pills">
+        <span id="health-status" class="pill">CHECKING /api/health...</span>
+        <span id="health-version" class="pill mint">v1.5.0</span>
+        <span id="health-client" class="pill">go-biz-web-new</span>
+      </div>
     </header>
 
-    <div class="tabs">
-      <button class="tab-btn active" onclick="switchTab('auth', this)">1. Login & Token</button>
-      <button class="tab-btn" onclick="switchTab('finance', this)">2. History Keuangan</button>
-      <button class="tab-btn" onclick="switchTab('qris', this)">3. QRIS Bernominal</button>
-      <button class="tab-btn" onclick="switchTab('docs', this)">4. Dokumentasi API</button>
-    </div>
-
-    <div id="tab-auth" class="panel active">
-      <h2>Login (Nomor HP OTP / Email & Password), Refresh Token & Cek Token</h2>
-
-      <label>Client ID (Default: go-biz-web-new)</label>
-      <input type="text" id="clientId" value="go-biz-web-new">
-
-      <label>X-AppVersion (Opsional)</label>
-      <input type="text" id="appVersion" value="platform-v3.131.0-93e290ae">
-
-      <hr style="border:0;border-top:1px solid #262630;margin:14px 0;">
-
-      <label>Login Nomor HP (+628xxx)</label>
-      <input type="text" id="phoneNumber" placeholder="+6281234567890">
-      <label>Channel OTP</label>
-      <select id="otpChannel">
-        <option value="SMS">SMS</option>
-        <option value="WHATSAPP">WHATSAPP</option>
-      </select>
-      <button class="action sec" onclick="requestOtp()">Request OTP</button>
-
-      <label>OTP Token (dari response Request OTP bila ada)</label>
-      <input type="text" id="otpToken" placeholder="otp_token">
-      <label>Kode OTP</label>
-      <input type="text" id="otpCode" placeholder="1234">
-      <button class="action" onclick="verifyOtp()">Verify OTP & Ambil Token</button>
-
-      <hr style="border:0;border-top:1px solid #262630;margin:14px 0;">
-
-      <label>Login Email & Password</label>
-      <input type="email" id="emailInput" placeholder="merchant@gmail.com">
-      <label>Password</label>
-      <input type="password" id="passwordInput" placeholder="Masukkan password">
-      <button class="action sec" onclick="requestEmail()">Request Login Email</button>
-      <button class="action" onclick="loginPassword()">Login Email + Password</button>
-
-      <hr style="border:0;border-top:1px solid #262630;margin:14px 0;">
-
-      <label>Refresh Token</label>
-      <textarea id="refreshTokenInput" placeholder="Masukkan atau tempel refresh_token"></textarea>
-      <button class="action" onclick="refreshToken()">Refresh Access Token</button>
-
-      <label>Access Token</label>
-      <textarea id="accessTokenInput" placeholder="Masukkan atau tempel access_token"></textarea>
-      <button class="action sec" onclick="checkToken()">Cek Validitas Access Token</button>
-    </div>
-
-    <div id="tab-finance" class="panel">
-      <h2>Cek History Keuangan / Transaksi Merchant</h2>
-      <label>Access Token (Wajib)</label>
-      <textarea id="financeToken" placeholder="Tempel access_token aktif di sini"></textarea>
-
-      <label>Page & Limit</label>
-      <input type="text" id="financePage" value="1" placeholder="Page (contoh: 1)">
-      <input type="text" id="financeLimit" value="20" placeholder="Limit (contoh: 20)">
-
-      <label>Tanggal Mulai & Akhir (Opsional, format YYYY-MM-DD)</label>
-      <input type="text" id="financeStart" placeholder="2026-12-01">
-      <input type="text" id="financeEnd" placeholder="2026-12-10">
-
-      <label>Endpoint Kustom (Opsional, misal /v1/transactions atau path lain)</label>
-      <input type="text" id="financeEndpoint" placeholder="Kosongkan untuk mencoba endpoint standar otomatis">
-
-      <button class="action" onclick="fetchFinanceHistory()">Ambil History Keuangan</button>
-    </div>
-
-    <div id="tab-qris" class="panel">
-      <h2>Konversi QRIS Statis ke QRIS Dinamis Bernominal</h2>
-      <label>QR String Statis</label>
-      <textarea id="qrStringInput">00020101021126610014COM.GO-JEK.WWW01189360091432248772120210G2248772120303UMI51440014ID.CO.QRIS.WWW0215ID10232529235120303UMI5204581253033605802ID5925Yz Digital Payment, Cikar6006BEKASI61051732062070703A0163049433</textarea>
-
-      <label>Nominal Transaksi (Rupiah)</label>
-      <input type="number" id="qrAmountInput" value="15000" min="1">
-
-      <label>Biaya Tambahan / Fee (Opsional)</label>
-      <select id="qrFeeType">
-        <option value="">Tanpa Fee</option>
-        <option value="FIXED">Nominal Tetap (Tag 56)</option>
-        <option value="PERCENT">Persentase % (Tag 57)</option>
-      </select>
-      <input type="text" id="qrFeeValue" placeholder="Nilai fee (contoh: 1000 atau 1.5)">
-
-      <button class="action" onclick="generateDynamicQris()">Generate QRIS Bernominal</button>
-    </div>
-
-    <div id="tab-docs" class="panel">
-      <h2>Daftar Endpoint REST API</h2>
-      <div class="doc-item">
-        <div><span class="method">GET</span><code>/api/health</code></div>
-        <p style="font-size:12px;color:#c2c2d0;">Cek status aktif REST API dan konfigurasi default.</p>
+    <!-- LocalStorage Token Manager -->
+    <section class="token-panel">
+      <div>
+        <label for="global-access-token">ACCESS TOKEN (TERSIMPAN OTOMATIS DI LOCALSTORAGE)</label>
+        <input id="global-access-token" type="password" placeholder="Tempel atau dapatkan otomatis lewat OTP Verify / Refresh..." />
+        <div class="token-meta">
+          Refresh Token: <span id="saved-refresh-preview">-</span> |
+          Status: <span id="token-status-text">Belum dicek</span>
+        </div>
       </div>
-      <div class="doc-item">
-        <div><span class="method">POST</span><code>/api/auth/login/request</code></div>
-        <p style="font-size:12px;color:#c2c2d0;">Kirim permintaan login via nomor HP (<code>method: "phone"</code>) atau email (<code>method: "email"</code>).</p>
+      <div class="btn-row">
+        <button id="btn-check-token" class="btn mint" type="button">Cek Token</button>
+        <button id="btn-refresh-token" class="btn" type="button">Refresh Token</button>
+        <button id="btn-reset-token" class="btn coral" type="button">Reset Token</button>
       </div>
-      <div class="doc-item">
-        <div><span class="method">POST</span><code>/api/auth/login/verify</code></div>
-        <p style="font-size:12px;color:#c2c2d0;">Selesaikan login dengan <code>method: "otp"</code> atau <code>method: "password"</code> untuk mendapatkan <code>access_token</code> dan <code>refresh_token</code>.</p>
-      </div>
-      <div class="doc-item">
-        <div><span class="method">POST</span><code>/api/auth/refresh</code></div>
-        <p style="font-size:12px;color:#c2c2d0;">Ambil <code>access_token</code> baru menggunakan <code>refresh_token</code> (dan <code>client_id</code> opsional, default <code>go-biz-web-new</code>).</p>
-      </div>
-      <div class="doc-item">
-        <div><span class="method">POST</span><code>/api/auth/check-token</code></div>
-        <p style="font-size:12px;color:#c2c2d0;">Periksa klaim/masa berlaku JWT dan uji apakah <code>access_token</code> masih dapat digunakan.</p>
-      </div>
-      <div class="doc-item">
-        <div><span class="method">GET / POST</span><code>/api/finance/history</code></div>
-        <p style="font-size:12px;color:#c2c2d0;">Ambil history keuangan/transaksi menggunakan <code>access_token</code> (di body atau header <code>Authorization: Bearer ...</code>).</p>
-      </div>
-      <div class="doc-item">
-        <div><span class="method">GET / POST</span><code>/api/qris/dynamic</code></div>
-        <p style="font-size:12px;color:#c2c2d0;">Konversi <code>qr_string</code> statis menjadi QRIS dinamis bernominal (<code>amount</code>) dengan perhitungan ulang CRC16-CCITT.</p>
-      </div>
-    </div>
+    </section>
 
-    <div class="result-box">
-      <div class="result-head">
-        <span id="resultTitle">Output JSON</span>
-        <button class="action sec" style="margin:0;padding:5px 10px;" onclick="copyResult()">Salin JSON</button>
+    <!-- Navigation Tabs -->
+    <nav class="tabs" aria-label="Navigasi Fitur">
+      <button class="tab-btn active" data-tab="tab-auth" type="button">1. Auth OTP & Token</button>
+      <button class="tab-btn" data-tab="tab-trx" type="button">2. History Transaksi</button>
+      <button class="tab-btn" data-tab="tab-qris" type="button">3. QRIS Bernominal</button>
+      <button class="tab-btn" data-tab="tab-docs" type="button">4. Docs Endpoint</button>
+    </nav>
+
+    <div class="main-grid">
+      <!-- Left Column: Active Tab Workspace -->
+      <div>
+        <!-- TAB 1: AUTH -->
+        <section id="tab-auth" class="tab-pane active">
+          <div class="card">
+            <div class="card-header">
+              <h2 class="card-title">Step 1: Minta OTP GoBiz</h2>
+              <span class="badge">POST /api/auth/otp/request</span>
+            </div>
+            <form id="form-otp-request">
+              <div class="form-row">
+                <div class="form-group">
+                  <label for="otp-country-code">Country Code</label>
+                  <input id="otp-country-code" type="text" value="62" required />
+                </div>
+                <div class="form-group">
+                  <label for="otp-phone">Nomor HP</label>
+                  <input id="otp-phone" type="text" placeholder="081234567890 atau 81234567890" required />
+                </div>
+              </div>
+              <button class="btn" type="submit">Kirim Permintaan OTP</button>
+            </form>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <h2 class="card-title">Step 2: Verifikasi OTP</h2>
+              <span class="badge">POST /api/auth/otp/verify</span>
+            </div>
+            <form id="form-otp-verify">
+              <div class="form-group">
+                <label for="otp-token-input">OTP Token</label>
+                <input id="otp-token-input" type="text" placeholder="Otomatis terisi dari Step 1 atau tempel manual" required />
+              </div>
+              <div class="form-group">
+                <label for="otp-code-input">Kode OTP</label>
+                <input id="otp-code-input" type="text" placeholder="Masukkan 4-6 digit OTP" required />
+              </div>
+              <button class="btn mint" type="submit">Verifikasi & Simpan Token</button>
+            </form>
+          </div>
+        </section>
+
+        <!-- TAB 2: TRANSACTIONS -->
+        <section id="tab-trx" class="tab-pane">
+          <div class="card">
+            <div class="card-header">
+              <h2 class="card-title">History Transaksi Merchant</h2>
+              <span class="badge">POST /api/transactions/history</span>
+            </div>
+            <form id="form-trx-history">
+              <div class="form-row">
+                <div class="form-group">
+                  <label for="trx-date-range">Date Range</label>
+                  <select id="trx-date-range">
+                    <option value="today">today</option>
+                    <option value="yesterday">yesterday</option>
+                    <option value="this_week" selected>this_week</option>
+                    <option value="last_7_days">last_7_days</option>
+                    <option value="this_month">this_month</option>
+                  </select>
+                </div>
+                <div class="form-group">
+                  <label for="trx-rsc">_rsc Param</label>
+                  <input id="trx-rsc" type="text" value="Nf-M3sEPUGA4gpLy" />
+                </div>
+              </div>
+              <div class="form-group">
+                <label for="trx-cookie">Cookie Tambahan (Opsional)</label>
+                <input id="trx-cookie" type="text" placeholder="Opsional jika membutuhkan cookie sesi tambahan" />
+              </div>
+              <button class="btn" type="submit">Ambil Riwayat Transaksi</button>
+            </form>
+
+            <div style="margin-top: 16px;">
+              <div class="metrics-grid">
+                <div class="metric-box">
+                  <div class="metric-label">Total Transaksi</div>
+                  <div id="sum-total-trx" class="metric-val">0</div>
+                </div>
+                <div class="metric-box">
+                  <div class="metric-label">Gross Amount</div>
+                  <div id="sum-gross" class="metric-val">Rp 0</div>
+                </div>
+                <div class="metric-box">
+                  <div class="metric-label">Merchant Share</div>
+                  <div id="sum-share" class="metric-val">Rp 0</div>
+                </div>
+              </div>
+
+              <div class="table-wrap">
+                <table>
+                  <thead>
+                    <tr>
+                      <th>ID / Order</th>
+                      <th>Waktu</th>
+                      <th>Metode</th>
+                      <th>Status</th>
+                      <th>Gross</th>
+                      <th>Merchant Share</th>
+                    </tr>
+                  </thead>
+                  <tbody id="trx-tbody">
+                    <tr>
+                      <td colspan="6" style="text-align: center;">Belum ada data transaksi dimuat.</td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- TAB 3: QRIS NOMINAL -->
+        <section id="tab-qris" class="tab-pane">
+          <div class="card">
+            <div class="card-header">
+              <h2 class="card-title">Konversi QRIS Statis ke Bernominal</h2>
+              <span class="badge">POST /api/qris/nominal</span>
+            </div>
+            <form id="form-qris-nominal">
+              <div class="form-group">
+                <label for="qris-raw">QRIS Statis (EMVCo String)</label>
+                <textarea id="qris-raw" placeholder="00020101021126610014COM.GO-JEK.WWW..." required></textarea>
+              </div>
+              <div class="form-row">
+                <div class="form-group">
+                  <label for="qris-amount">Nominal (IDR)</label>
+                  <input id="qris-amount" type="number" min="1" step="any" placeholder="25000" required />
+                </div>
+                <div class="form-group">
+                  <label for="qris-fee-type">Tipe Fee (Opsional)</label>
+                  <select id="qris-fee-type">
+                    <option value="">Tanpa Fee</option>
+                    <option value="flat">Nominal Tetap (Tag 55=02 / 56)</option>
+                    <option value="percent">Persentase % (Tag 55=03 / 57)</option>
+                  </select>
+                </div>
+              </div>
+              <div class="form-group">
+                <label for="qris-fee-value">Nilai Fee (Opsional)</label>
+                <input id="qris-fee-value" type="text" placeholder="Contoh: 1000 atau 1.5" />
+              </div>
+              <button class="btn mint" type="submit">Generate QRIS Bernominal</button>
+            </form>
+
+            <div id="qr-preview-box" class="qr-preview-box">
+              <div class="qr-flex">
+                <div class="qr-img-wrap">
+                  <img id="qr-image" alt="QR Code Bernominal" />
+                  <div style="font-size: 11px; font-weight: 800; margin-top: 6px;">QR PREVIEW</div>
+                </div>
+                <div style="flex: 1; min-width: 220px;">
+                  <div style="font-weight: 800; margin-bottom: 6px;">DETAIL QRIS DINAMIS</div>
+                  <div style="font-size: 12px; margin-bottom: 4px;">Merchant: <strong id="qr-merchant">-</strong></div>
+                  <div style="font-size: 12px; margin-bottom: 4px;">Kota: <strong id="qr-city">-</strong></div>
+                  <div style="font-size: 12px; margin-bottom: 4px;">Nominal: <strong id="qr-amount-val">-</strong></div>
+                  <div style="font-size: 12px; margin-bottom: 8px;">CRC16: <strong id="qr-crc16">-</strong></div>
+                  <label for="qr-dynamic-out">Dynamic QR String</label>
+                  <textarea id="qr-dynamic-out" readonly></textarea>
+                  <div class="btn-row">
+                    <button id="btn-copy-qr" class="btn white" type="button">Salin QR String</button>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- TAB 4: DOCS -->
+        <section id="tab-docs" class="tab-pane">
+          <div class="card">
+            <div class="card-header">
+              <h2 class="card-title">Dokumentasi Endpoint REST API</h2>
+              <span class="badge">v1.5.0</span>
+            </div>
+            <ul class="endpoint-list">
+              <li class="endpoint-item"><span class="method">GET</span><code>/api/health</code> — Status layanan, versi <code>1.5.0</code>, <code>client_id</code> (<code>go-biz-web-new</code>), dan timestamp.</li>
+              <li class="endpoint-item"><span class="method">POST</span><code>/api/auth/otp/request</code> — Minta OTP (<code>phone_number</code>, <code>country_code</code> default <code>62</code>, <code>client_id</code> default <code>go-biz-web-new</code>).</li>
+              <li class="endpoint-item"><span class="method">POST</span><code>/api/auth/otp/verify</code> — Verifikasi <code>otp_token</code> &amp; <code>otp</code> untuk mendapatkan <code>access_token</code> dan <code>refresh_token</code>.</li>
+              <li class="endpoint-item"><span class="method">POST</span><code>/api/auth/check-token</code> — Cek kelayakan pakai <code>access_token</code> (<code>can_use</code>).</li>
+              <li class="endpoint-item"><span class="method">POST</span><code>/api/auth/refresh</code> — Tukar <code>refresh_token</code> menjadi <code>access_token</code> baru.</li>
+              <li class="endpoint-item"><span class="method">GET/POST</span><code>/api/transactions/history</code> — Ambil riwayat transaksi (<code>date_range</code> default <code>this_week</code>, <code>_rsc</code> default <code>Nf-M3sEPUGA4gpLy</code>).</li>
+              <li class="endpoint-item"><span class="method">GET/POST</span><code>/api/qris/nominal</code> — Konversi QRIS statis ke dinamis bernominal (<code>qr_string</code>/<code>qris</code>/<code>qr</code>, <code>amount</code>/<code>nominal</code>, <code>fee_type</code>, <code>fee_value</code>) + hitung ulang <code>CRC16-CCITT</code>.</li>
+            </ul>
+          </div>
+        </section>
       </div>
-      <pre id="resultOutput">{ "status": "ready" }</pre>
+
+      <!-- Right Column: JSON Response Console -->
+      <aside class="card">
+        <div class="card-header">
+          <h2 class="card-title">Konsol Respons JSON</h2>
+          <button id="btn-copy-json" class="btn white" type="button">Salin JSON</button>
+        </div>
+        <pre id="json-console" class="console-out">{
+  "info": "Siap menjalankan permintaan API v1.5..."
+}</pre>
+      </aside>
     </div>
   </div>
 
   <script>
-    function switchTab(name, btn) {
-      document.querySelectorAll('.panel').forEach(function (p) { p.classList.remove('active'); });
-      document.querySelectorAll('.tab-btn').forEach(function (b) { b.classList.remove('active'); });
-      document.getElementById('tab-' + name).classList.add('active');
-      if (btn) btn.classList.add('active');
+    const STORAGE_KEYS = {
+      accessToken: 'gobiz_v15_access_token',
+      refreshToken: 'gobiz_v15_refresh_token',
+      otpToken: 'gobiz_v15_otp_token'
+    };
+
+    const consoleEl = document.getElementById('json-console');
+    const accessTokenInput = document.getElementById('global-access-token');
+    const savedRefreshEl = document.getElementById('saved-refresh-preview');
+    const tokenStatusEl = document.getElementById('token-status-text');
+
+    function writeConsole(payload) {
+      consoleEl.textContent = typeof payload === 'string' ? payload : JSON.stringify(payload, null, 2);
     }
 
-    function renderOut(title, payload) {
-      document.getElementById('resultTitle').textContent = title + ' • ' + new Date().toLocaleTimeString();
-      document.getElementById('resultOutput').textContent = JSON.stringify(payload, null, 2);
+    function formatRupiah(num) {
+      const n = Number(num || 0);
+      return 'Rp ' + n.toLocaleString('id-ID');
     }
 
-    function copyResult() {
-      var text = document.getElementById('resultOutput').textContent;
-      if (navigator.clipboard && navigator.clipboard.writeText) {
-        navigator.clipboard.writeText(text).catch(function () {});
+    function syncTokenUI() {
+      const acc = localStorage.getItem(STORAGE_KEYS.accessToken) || '';
+      const ref = localStorage.getItem(STORAGE_KEYS.refreshToken) || '';
+      accessTokenInput.value = acc;
+      savedRefreshEl.textContent = ref ? `${ref.slice(0, 14)}...` : '-';
+    }
+
+    function saveTokens({ access_token, refresh_token }) {
+      if (access_token) {
+        localStorage.setItem(STORAGE_KEYS.accessToken, access_token);
+      }
+      if (refresh_token) {
+        localStorage.setItem(STORAGE_KEYS.refreshToken, refresh_token);
+      }
+      syncTokenUI();
+    }
+
+    accessTokenInput.addEventListener('input', () => {
+      localStorage.setItem(STORAGE_KEYS.accessToken, accessTokenInput.value.trim());
+    });
+
+    document.getElementById('btn-reset-token').addEventListener('click', () => {
+      localStorage.removeItem(STORAGE_KEYS.accessToken);
+      localStorage.removeItem(STORAGE_KEYS.refreshToken);
+      localStorage.removeItem(STORAGE_KEYS.otpToken);
+      syncTokenUI();
+      tokenStatusEl.textContent = 'Token direset (kosong)';
+      writeConsole({ message: 'Token berhasil dihapus dari localStorage.' });
+    });
+
+    // Tab switching
+    document.querySelectorAll('.tab-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.tab-btn').forEach((b) => b.classList.remove('active'));
+        document.querySelectorAll('.tab-pane').forEach((p) => p.classList.remove('active'));
+        btn.classList.add('active');
+        document.getElementById(btn.dataset.tab).classList.add('active');
+      });
+    });
+
+    // Health check on load
+    async function loadHealth() {
+      const statusPill = document.getElementById('health-status');
+      try {
+        const res = await fetch('/api/health');
+        const data = await res.json();
+        statusPill.textContent = `STATUS: ${(data.status || 'OK').toUpperCase()}`;
+        statusPill.classList.add('mint');
+        document.getElementById('health-version').textContent = `v${data.version || '1.5.0'}`;
+        document.getElementById('health-client').textContent = data.client_id || 'go-biz-web-new';
+      } catch (err) {
+        statusPill.textContent = 'STATUS: OFFLINE';
+        statusPill.classList.add('coral');
+        writeConsole({ error: err.message });
       }
     }
 
-    function getCommonConfig() {
-      return {
-        client_id: document.getElementById('clientId').value.trim() || 'go-biz-web-new',
-        app_version: document.getElementById('appVersion').value.trim()
-      };
-    }
-
-    async function postApi(url, body) {
+    // Check Token
+    document.getElementById('btn-check-token').addEventListener('click', async () => {
+      const token = accessTokenInput.value.trim();
       try {
-        var res = await fetch(url, {
+        const res = await fetch('/api/auth/check-token', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify(body)
+          body: JSON.stringify({ access_token: token })
         });
-        var text = await res.text();
-        var data;
-        try { data = JSON.parse(text); } catch (e) { data = { raw_text: text }; }
-        return { status: res.status, data: data };
+        const data = await res.json();
+        tokenStatusEl.textContent = data.can_use ? 'CAN_USE: TRUE (Aktif)' : `CAN_USE: FALSE (${data.reason || 'Tidak aktif'})`;
+        writeConsole(data);
       } catch (err) {
-        return { status: 0, data: { success: false, error: err.message } };
+        writeConsole({ error: err.message });
       }
-    }
+    });
 
-    async function requestOtp() {
-      var cfg = getCommonConfig();
-      var phone = document.getElementById('phoneNumber').value.trim();
-      var channel = document.getElementById('otpChannel').value;
-      var out = await postApi('/api/auth/login/request', Object.assign({}, cfg, {
-        method: 'phone',
-        phone_number: phone,
-        channel_type: channel
-      }));
-      if (out.data && out.data.otp_token) {
-        document.getElementById('otpToken').value = out.data.otp_token;
+    // Refresh Token
+    document.getElementById('btn-refresh-token').addEventListener('click', async () => {
+      const refreshToken = localStorage.getItem(STORAGE_KEYS.refreshToken) || '';
+      try {
+        const res = await fetch('/api/auth/refresh', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ refresh_token: refreshToken })
+        });
+        const data = await res.json();
+        if (data.access_token) {
+          saveTokens({
+            access_token: data.access_token,
+            refresh_token: data.refresh_token || refreshToken
+          });
+          tokenStatusEl.textContent = 'Token berhasil di-refresh';
+        }
+        writeConsole(data);
+      } catch (err) {
+        writeConsole({ error: err.message });
       }
-      renderOut('POST /api/auth/login/request (OTP)', out);
-    }
+    });
 
-    async function verifyOtp() {
-      var cfg = getCommonConfig();
-      var phone = document.getElementById('phoneNumber').value.trim();
-      var otpToken = document.getElementById('otpToken').value.trim();
-      var otp = document.getElementById('otpCode').value.trim();
-      var out = await postApi('/api/auth/login/verify', Object.assign({}, cfg, {
-        method: 'otp',
-        phone_number: phone,
-        otp_token: otpToken,
-        otp: otp
-      }));
-      if (out.data) {
-        if (out.data.access_token) {
-          document.getElementById('accessTokenInput').value = out.data.access_token;
-          document.getElementById('financeToken').value = out.data.access_token;
+    // OTP Request
+    document.getElementById('form-otp-request').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const country_code = document.getElementById('otp-country-code').value.trim();
+      const phone_number = document.getElementById('otp-phone').value.trim();
+      try {
+        const res = await fetch('/api/auth/otp/request', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ country_code, phone_number })
+        });
+        const data = await res.json();
+        if (data.otp_token) {
+          localStorage.setItem(STORAGE_KEYS.otpToken, data.otp_token);
+          document.getElementById('otp-token-input').value = data.otp_token;
         }
-        if (out.data.refresh_token) {
-          document.getElementById('refreshTokenInput').value = out.data.refresh_token;
-        }
+        writeConsole(data);
+      } catch (err) {
+        writeConsole({ error: err.message });
       }
-      renderOut('POST /api/auth/login/verify (OTP)', out);
-    }
+    });
 
-    async function requestEmail() {
-      var cfg = getCommonConfig();
-      var email = document.getElementById('emailInput').value.trim();
-      var out = await postApi('/api/auth/login/request', Object.assign({}, cfg, {
-        method: 'email',
-        email: email
-      }));
-      renderOut('POST /api/auth/login/request (Email)', out);
-    }
-
-    async function loginPassword() {
-      var cfg = getCommonConfig();
-      var email = document.getElementById('emailInput').value.trim();
-      var password = document.getElementById('passwordInput').value;
-      var out = await postApi('/api/auth/login/verify', Object.assign({}, cfg, {
-        method: 'password',
-        email: email,
-        password: password
-      }));
-      if (out.data) {
-        if (out.data.access_token) {
-          document.getElementById('accessTokenInput').value = out.data.access_token;
-          document.getElementById('financeToken').value = out.data.access_token;
+    // OTP Verify
+    document.getElementById('form-otp-verify').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const otp_token = document.getElementById('otp-token-input').value.trim();
+      const otp = document.getElementById('otp-code-input').value.trim();
+      try {
+        const res = await fetch('/api/auth/otp/verify', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ otp_token, otp })
+        });
+        const data = await res.json();
+        if (data.access_token || data.refresh_token) {
+          saveTokens({
+            access_token: data.access_token,
+            refresh_token: data.refresh_token
+          });
+          tokenStatusEl.textContent = 'Login OTP berhasil, token tersimpan';
         }
-        if (out.data.refresh_token) {
-          document.getElementById('refreshTokenInput').value = out.data.refresh_token;
-        }
+        writeConsole(data);
+      } catch (err) {
+        writeConsole({ error: err.message });
       }
-      renderOut('POST /api/auth/login/verify (Password)', out);
-    }
+    });
 
-    async function refreshToken() {
-      var cfg = getCommonConfig();
-      var rt = document.getElementById('refreshTokenInput').value.trim();
-      var out = await postApi('/api/auth/refresh', Object.assign({}, cfg, {
-        refresh_token: rt
-      }));
-      if (out.data) {
-        if (out.data.access_token) {
-          document.getElementById('accessTokenInput').value = out.data.access_token;
-          document.getElementById('financeToken').value = out.data.access_token;
+    // Transactions History
+    document.getElementById('form-trx-history').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const access_token = accessTokenInput.value.trim();
+      const date_range = document.getElementById('trx-date-range').value;
+      const _rsc = document.getElementById('trx-rsc').value.trim();
+      const cookie = document.getElementById('trx-cookie').value.trim();
+
+      try {
+        const res = await fetch('/api/transactions/history', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ access_token, date_range, _rsc, cookie })
+        });
+        const data = await res.json();
+
+        const summary = data.summary || {};
+        document.getElementById('sum-total-trx').textContent = summary.total_transactions ?? 0;
+        document.getElementById('sum-gross').textContent = formatRupiah(summary.total_gross_amount ?? 0);
+        document.getElementById('sum-share').textContent = formatRupiah(summary.total_merchant_share ?? 0);
+
+        const tbody = document.getElementById('trx-tbody');
+        const list = Array.isArray(data.transactions) ? data.transactions : [];
+        if (list.length === 0) {
+          tbody.innerHTML = '<tr><td colspan="6" style="text-align: center;">Tidak ada transaksi ditemukan pada respons.</td></tr>';
+        } else {
+          tbody.innerHTML = list.map((t) => `
+            <tr>
+              <td>${t.order_id || t.id}</td>
+              <td>${t.timestamp || '-'}</td>
+              <td>${t.payment_method || '-'}</td>
+              <td>${t.status || '-'}</td>
+              <td>${formatRupiah(t.gross_amount)}</td>
+              <td>${formatRupiah(t.merchant_share)}</td>
+            </tr>
+          `).join('');
         }
-        if (out.data.refresh_token) {
-          document.getElementById('refreshTokenInput').value = out.data.refresh_token;
-        }
+
+        writeConsole(data);
+      } catch (err) {
+        writeConsole({ error: err.message });
       }
-      renderOut('POST /api/auth/refresh', out);
-    }
+    });
 
-    async function checkToken() {
-      var cfg = getCommonConfig();
-      var at = document.getElementById('accessTokenInput').value.trim();
-      var out = await postApi('/api/auth/check-token', Object.assign({}, cfg, {
-        access_token: at
-      }));
-      renderOut('POST /api/auth/check-token', out);
-    }
+    // QRIS Nominal
+    document.getElementById('form-qris-nominal').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const qr_string = document.getElementById('qris-raw').value.trim();
+      const amount = document.getElementById('qris-amount').value.trim();
+      const fee_type = document.getElementById('qris-fee-type').value || null;
+      const fee_value = document.getElementById('qris-fee-value').value.trim() || null;
 
-    async function fetchFinanceHistory() {
-      var cfg = getCommonConfig();
-      var at = document.getElementById('financeToken').value.trim() || document.getElementById('accessTokenInput').value.trim();
-      var out = await postApi('/api/finance/history', {
-        access_token: at,
-        app_version: cfg.app_version,
-        page: document.getElementById('financePage').value.trim(),
-        limit: document.getElementById('financeLimit').value.trim(),
-        start_date: document.getElementById('financeStart').value.trim(),
-        end_date: document.getElementById('financeEnd').value.trim(),
-        endpoint: document.getElementById('financeEndpoint').value.trim()
-      });
-      renderOut('POST /api/finance/history', out);
-    }
+      try {
+        const res = await fetch('/api/qris/nominal', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ qr_string, amount, fee_type, fee_value })
+        });
+        const data = await res.json();
 
-    async function generateDynamicQris() {
-      var out = await postApi('/api/qris/dynamic', {
-        qr_string: document.getElementById('qrStringInput').value.trim(),
-        amount: document.getElementById('qrAmountInput').value.trim(),
-        fee_type: document.getElementById('qrFeeType').value,
-        fee_value: document.getElementById('qrFeeValue').value.trim()
-      });
-      renderOut('POST /api/qris/dynamic', out);
+        if (data.success && data.dynamic_qr_string) {
+          const previewBox = document.getElementById('qr-preview-box');
+          previewBox.classList.add('visible');
+          document.getElementById('qr-merchant').textContent = data.merchant_name || '-';
+          document.getElementById('qr-city').textContent = data.merchant_city || '-';
+          document.getElementById('qr-amount-val').textContent = formatRupiah(data.amount);
+          document.getElementById('qr-crc16').textContent = data.crc16 || '-';
+          document.getElementById('qr-dynamic-out').value = data.dynamic_qr_string;
+
+          const qrApiUrl = `https://api.qrserver.com/v1/create-qr-code/?size=200x200&data=${encodeURIComponent(data.dynamic_qr_string)}`;
+          document.getElementById('qr-image').src = qrApiUrl;
+        }
+
+        writeConsole(data);
+      } catch (err) {
+        writeConsole({ error: err.message });
+      }
+    });
+
+    // Copy buttons
+    document.getElementById('btn-copy-json').addEventListener('click', () => {
+      navigator.clipboard.writeText(consoleEl.textContent);
+    });
+
+    document.getElementById('btn-copy-qr').addEventListener('click', () => {
+      const val = document.getElementById('qr-dynamic-out').value;
+      if (val) navigator.clipboard.writeText(val);
+    });
+
+    // Init
+    syncTokenUI();
+    const cachedOtpToken = localStorage.getItem(STORAGE_KEYS.otpToken);
+    if (cachedOtpToken) {
+      document.getElementById('otp-token-input').value = cachedOtpToken;
     }
+    loadHealth();
   </script>
 </body>
 </html>
