@@ -162,7 +162,7 @@
     <header>
       <h1>GOBIZ MERCHANT REST API & QRIS DINAMIS</h1>
       <p>Siap deploy di Vercel • Tanpa login/daftar akun web • Client ID default: <strong>go-biz-web-new</strong></p>
-      <span class="badge">REST API READY</span>
+      <span class="badge">VERCEL READY v1.1</span>
     </header>
 
     <div class="tabs">
@@ -172,7 +172,6 @@
       <button class="tab-btn" onclick="switchTab('docs', this)">4. Dokumentasi API</button>
     </div>
 
-    <!-- TAB 1: LOGIN, REFRESH & CEK TOKEN -->
     <div id="tab-auth" class="panel active">
       <h2>Login (Nomor HP OTP / Email & Password), Refresh Token & Cek Token</h2>
 
@@ -219,7 +218,6 @@
       <button class="action sec" onclick="checkToken()">Cek Validitas Access Token</button>
     </div>
 
-    <!-- TAB 2: HISTORY KEUANGAN -->
     <div id="tab-finance" class="panel">
       <h2>Cek History Keuangan / Transaksi Merchant</h2>
       <label>Access Token (Wajib)</label>
@@ -239,7 +237,6 @@
       <button class="action" onclick="fetchFinanceHistory()">Ambil History Keuangan</button>
     </div>
 
-    <!-- TAB 3: QRIS BERNOMINAL -->
     <div id="tab-qris" class="panel">
       <h2>Konversi QRIS Statis ke QRIS Dinamis Bernominal</h2>
       <label>QR String Statis</label>
@@ -259,9 +256,12 @@
       <button class="action" onclick="generateDynamicQris()">Generate QRIS Bernominal</button>
     </div>
 
-    <!-- TAB 4: DOKUMENTASI REST API -->
     <div id="tab-docs" class="panel">
       <h2>Daftar Endpoint REST API</h2>
+      <div class="doc-item">
+        <div><span class="method">GET</span><code>/api/health</code></div>
+        <p style="font-size:12px;color:#c2c2d0;">Cek status aktif REST API dan konfigurasi default.</p>
+      </div>
       <div class="doc-item">
         <div><span class="method">POST</span><code>/api/auth/login/request</code></div>
         <p style="font-size:12px;color:#c2c2d0;">Kirim permintaan login via nomor HP (<code>method: "phone"</code>) atau email (<code>method: "email"</code>).</p>
@@ -272,7 +272,7 @@
       </div>
       <div class="doc-item">
         <div><span class="method">POST</span><code>/api/auth/refresh</code></div>
-        <p style="font-size:12px;color:#c2c2d0;">Ambil <code>access_token</code> baru hanya dengan <code>refresh_token</code> (dan <code>client_id</code> opsional, default <code>go-biz-web-new</code>).</p>
+        <p style="font-size:12px;color:#c2c2d0;">Ambil <code>access_token</code> baru menggunakan <code>refresh_token</code> (dan <code>client_id</code> opsional, default <code>go-biz-web-new</code>).</p>
       </div>
       <div class="doc-item">
         <div><span class="method">POST</span><code>/api/auth/check-token</code></div>
@@ -325,13 +325,19 @@
     }
 
     async function postApi(url, body) {
-      var res = await fetch(url, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(body)
-      });
-      var data = await res.json();
-      return { status: res.status, data: data };
+      try {
+        var res = await fetch(url, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(body)
+        });
+        var text = await res.text();
+        var data;
+        try { data = JSON.parse(text); } catch (e) { data = { raw_text: text }; }
+        return { status: res.status, data: data };
+      } catch (err) {
+        return { status: 0, data: { success: false, error: err.message } };
+      }
     }
 
     async function requestOtp() {
