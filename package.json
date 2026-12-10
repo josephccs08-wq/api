@@ -1,0 +1,16 @@
+{
+  "name": "gobiz-merchant-rest-api",
+  "version": "1.0.0",
+  "description": "REST API tanpa login/daftar akun web sendiri untuk login GoBiz (OTP / Email+Password), refresh token, cek token, cek history keuangan, dan konversi QRIS statis ke dinamis bernominal di Vercel.",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node server.js"
+  },
+  "dependencies": {
+    "express": "^4.21.2"
+  },
+  "engines": {
+    "node": ">=18.0.0"
+  }
+}
