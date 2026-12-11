@@ -1,7 +1,7 @@
 {
-  "name": "gobiz-qris-selector",
-  "version": "1.9.0",
-  "description": "Web tester GoBiz Refresh Token & History Transaksi dengan pemilih metode spesifik atau otomatis (all), plus konversi QRIS statis ke bernominal + gambar QR",
+  "name": "gobiz-token-only-tester",
+  "version": "2.0.0",
+  "description": "Eksplorasi menyeluruh refresh access_token GoBiz / GoFood / Gojek menggunakan hanya refresh_token dan client_id",
   "main": "api/index.js",
   "scripts": {
     "start": "node api/index.js",

@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>GOBIZ WEB TESTER • PILIH METODE TOKEN, HISTORY & QRIS</title>
+  <title>AMBIL ACCESS TOKEN (REFRESH TOKEN + CLIENT ID)</title>
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; }
     body {
@@ -13,10 +13,10 @@
       padding: 16px;
     }
     .wrap {
-      max-width: 940px;
+      max-width: 920px;
       margin: 0 auto;
       display: grid;
-      gap: 18px;
+      gap: 16px;
     }
     .card {
       background: #ffffff;
@@ -25,36 +25,35 @@
       padding: 16px;
     }
     h1 {
-      font-size: 18px;
+      font-size: 17px;
       background: #ffe600;
       border: 3px solid #0a0a0a;
       box-shadow: 5px 5px 0 #0a0a0a;
       padding: 12px 16px;
     }
-    h2 {
-      font-size: 15px;
-      margin-bottom: 12px;
-      padding-bottom: 8px;
-      border-bottom: 2px solid #0a0a0a;
-    }
     label {
       display: block;
       font-size: 12px;
-      font-weight: 700;
+      font-weight: 800;
       margin-bottom: 6px;
     }
-    input, textarea, select {
+    input, select, textarea {
       width: 100%;
-      padding: 9px 10px;
+      padding: 10px;
       font-family: inherit;
       font-size: 13px;
       border: 2px solid #0a0a0a;
       background: #fffdf7;
-      margin-bottom: 10px;
+      margin-bottom: 12px;
     }
     textarea {
       min-height: 76px;
       resize: vertical;
+    }
+    .row-btn {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
     }
     button {
       font-family: inherit;
@@ -72,219 +71,130 @@
       transform: translate(2px, 2px);
       box-shadow: none;
     }
+    .token-box {
+      margin-top: 14px;
+      padding: 12px;
+      border: 2px solid #0a0a0a;
+      background: #eefcf5;
+      display: none;
+    }
+    .token-box.show { display: block; }
     .out-box {
-      margin-top: 12px;
-      padding: 10px;
+      margin-top: 14px;
+      padding: 12px;
       border: 2px solid #0a0a0a;
       background: #111111;
       color: #5ef2b5;
       font-size: 12px;
       white-space: pre-wrap;
       word-break: break-all;
-      max-height: 340px;
+      max-height: 440px;
       overflow: auto;
-    }
-    .qr-result {
-      margin-top: 14px;
-      padding: 12px;
-      border: 2px solid #0a0a0a;
-      background: #f5f3eb;
-      display: none;
-    }
-    .qr-result.show {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 16px;
-      align-items: center;
-    }
-    .qr-result img {
-      width: 180px;
-      height: 180px;
-      background: #ffffff;
-      border: 2px solid #0a0a0a;
-      padding: 6px;
     }
   </style>
 </head>
 <body>
   <div class="wrap">
-    <h1>GOBIZ WEB TESTER • PILIH METODE TOKEN, HISTORY &amp; QRIS</h1>
+    <h1>AMBIL ACCESS TOKEN • HANYA REFRESH TOKEN + CLIENT ID</h1>
 
-    <!-- 1. Refresh Access Token dengan Pilihan Metode -->
     <section class="card">
-      <h2>1. Test Refresh Access Token (Pilih Metode)</h2>
-      <form id="form-refresh">
-        <label for="refresh-method-select">Pilih Metode Refresh Token</label>
-        <select id="refresh-method-select">
-          <option value="auto_all" selected>Otomatis (Coba Semua Metode Berurutan)</option>
-          <option value="json_goid_token_with_grant">JSON -&gt; /goid/token (grant_type + client_id + refresh_token)</option>
-          <option value="json_goid_token_minimal">JSON -&gt; /goid/token (client_id + refresh_token)</option>
-          <option value="json_goid_token_with_scope">JSON -&gt; /goid/token (dengan scope: offline_access)</option>
-          <option value="form_goid_token">Form URL-Encoded -&gt; /goid/token</option>
-          <option value="json_oauth_token">JSON -&gt; /oauth/token</option>
-          <option value="form_oauth_token">Form URL-Encoded -&gt; /oauth/token</option>
-          <option value="json_gobiz_web_goid_token">JSON -&gt; gobiz.co.id/goid/token</option>
-          <option value="form_gojek_accounts_oauth2">Form URL-Encoded -&gt; accounts.gojek.com/oauth2/token</option>
-        </select>
+      <form id="form-token">
+        <label for="client-id-input">Client ID</label>
+        <input id="client-id-input" type="text" value="go-biz-web-new" required />
 
         <label for="refresh-token-input">Refresh Token</label>
-        <input id="refresh-token-input" type="text" placeholder="Masukkan refresh_token..." required />
+        <textarea id="refresh-token-input" placeholder="Tempel refresh_token di sini..." required></textarea>
 
-        <label for="refresh-cookie-input">Cookie Sesi (Opsional)</label>
-        <input id="refresh-cookie-input" type="text" placeholder="Opsional: tempel cookie sesi..." />
-
-        <button type="submit">Jalankan Test Refresh Token</button>
-      </form>
-      <div id="out-refresh" class="out-box">Pilih metode lalu masukkan refresh_token untuk test...</div>
-    </section>
-
-    <!-- 2. Baca History Transaksi dengan Pilihan Metode -->
-    <section class="card">
-      <h2>2. Test History Transaksi (Pilih Metode)</h2>
-      <form id="form-history">
-        <label for="history-method-select">Pilih Metode Cek History</label>
-        <select id="history-method-select">
-          <option value="auto_all" selected>Otomatis (Coba Semua Metode Berurutan)</option>
-          <option value="portal_rsc_bearer_cookie">Portal GoFood RSC + Bearer + Cookie</option>
-          <option value="portal_html_json_bearer_cookie">Portal GoFood HTML/JSON + Bearer + Cookie</option>
-          <option value="portal_cookie_only_rsc">Portal GoFood RSC + Cookie Saja</option>
-          <option value="portal_api_v1_transactions">Portal API /api/v1/transactions (Bearer + X-GoBiz-Token)</option>
-          <option value="portal_api_transactions">Portal API /api/transactions (Bearer + X-GoBiz-Token)</option>
-          <option value="gobiz_gopay_merchant_transactions">GET GoBiz /gopay/merchant/v1/transactions</option>
-          <option value="gobiz_gopay_merchant_post_search">POST GoBiz /gopay/merchant/v1/transactions</option>
-          <option value="api_gobiz_transactions_root">GET api.gobiz.co.id/transactions</option>
-          <option value="api_gobiz_v1_transactions">GET api.gobiz.co.id/v1/transactions</option>
-          <option value="api_gobiz_v2_transactions">GET api.gobiz.co.id/v2/transactions</option>
-          <option value="api_gobiz_gofood_merchant_transactions">GET api.gobiz.co.id/gofood/merchant/v1/transactions</option>
+        <label for="method-select">Pilih Metode</label>
+        <select id="method-select">
+          <option value="auto_all" selected>Otomatis (Jalankan Semua Metode Berurutan)</option>
         </select>
 
-        <label for="access-token-input">Access Token</label>
-        <input id="access-token-input" type="text" placeholder="Masukkan access_token..." required />
-
-        <label for="date-range-input">Date Range</label>
-        <select id="date-range-input">
-          <option value="this_week" selected>this_week</option>
-          <option value="today">today</option>
-          <option value="yesterday">yesterday</option>
-          <option value="last_7_days">last_7_days</option>
-          <option value="this_month">this_month</option>
-        </select>
-
-        <label for="cookie-input">Cookie Tambahan (Opsional)</label>
-        <input id="cookie-input" type="text" placeholder="Opsional: tempel cookie sesi..." />
-
-        <button class="yellow" type="submit">Jalankan Test History Transaksi</button>
-      </form>
-      <div id="out-history" class="out-box">Pilih metode lalu masukkan access_token untuk test...</div>
-    </section>
-
-    <!-- 3. QRIS Manual ke Bernominal + Tampilkan QR -->
-    <section class="card">
-      <h2>3. Test QRIS Manual ke Bernominal &amp; Tampilkan QR</h2>
-      <form id="form-qris">
-        <label for="qris-manual-input">String QRIS Manual (Statis)</label>
-        <textarea id="qris-manual-input" placeholder="Tempel string QRIS statis..." required></textarea>
-        <label for="qris-nominal-input">Nominal (IDR)</label>
-        <input id="qris-nominal-input" type="number" min="1" step="any" placeholder="15000" required />
-        <button type="submit">Buat QRIS Bernominal &amp; Tampilkan QR</button>
-      </form>
-
-      <div id="qr-result" class="qr-result">
-        <img id="qr-img" alt="QRIS Bernominal" />
-        <div style="flex: 1; min-width: 220px;">
-          <div style="font-size: 12px; font-weight: 700; margin-bottom: 6px;">QRIS Bernominal:</div>
-          <textarea id="qris-dynamic-text" readonly></textarea>
-          <button id="btn-copy-qris" class="yellow" type="button">Salin QRIS Bernominal</button>
+        <div class="row-btn">
+          <button type="submit">Ambil Access Token</button>
+          <button id="btn-run-all" class="yellow" type="button">Paksa Coba Semua Metode</button>
         </div>
+      </form>
+
+      <div id="token-box" class="token-box">
+        <label for="access-token-result">Access Token Berhasil Didapat</label>
+        <textarea id="access-token-result" readonly></textarea>
+        <button id="btn-copy" type="button">Salin Access Token</button>
       </div>
 
-      <div id="out-qris" class="out-box">Masukkan string QRIS statis &amp; nominal untuk test...</div>
+      <div id="out-box" class="out-box">Masukkan refresh_token dan client_id, lalu klik "Ambil Access Token".</div>
     </section>
   </div>
 
   <script>
-    const refreshInput = document.getElementById('refresh-token-input');
-    const accessInput = document.getElementById('access-token-input');
+    const methodSelect = document.getElementById('method-select');
+    const outBox = document.getElementById('out-box');
+    const tokenBox = document.getElementById('token-box');
+    const tokenResult = document.getElementById('access-token-result');
 
-    document.getElementById('form-refresh').addEventListener('submit', async (e) => {
-      e.preventDefault();
-      const out = document.getElementById('out-refresh');
-      const method = document.getElementById('refresh-method-select').value;
-      out.textContent = `Menjalankan refresh token (${method})...`;
+    async function loadMethods() {
       try {
-        const res = await fetch('/api/token/refresh', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({
-            method,
-            refresh_token: refreshInput.value.trim(),
-            cookie: document.getElementById('refresh-cookie-input').value.trim()
-          })
-        });
+        const res = await fetch('/api/methods');
         const data = await res.json();
-        if (data.access_token) {
-          accessInput.value = data.access_token;
+        if (data.success && Array.isArray(data.methods)) {
+          methodSelect.innerHTML = '';
+          for (const m of data.methods) {
+            const opt = document.createElement('option');
+            opt.value = m.id;
+            opt.textContent = m.label;
+            methodSelect.appendChild(opt);
+          }
         }
-        out.textContent = JSON.stringify(data, null, 2);
-      } catch (err) {
-        out.textContent = JSON.stringify({ success: false, error: err.message }, null, 2);
+      } catch {
+        // biarkan opsi default
       }
-    });
+    }
 
-    document.getElementById('form-history').addEventListener('submit', async (e) => {
-      e.preventDefault();
-      const out = document.getElementById('out-history');
-      const method = document.getElementById('history-method-select').value;
-      out.textContent = `Menjalankan cek history transaksi (${method})...`;
+    async function runRequest(forceAll = false) {
+      const client_id = document.getElementById('client-id-input').value.trim();
+      const refresh_token = document.getElementById('refresh-token-input').value.trim();
+      const method = forceAll ? 'auto_all' : methodSelect.value;
+
+      if (!refresh_token) {
+        outBox.textContent = 'refresh_token wajib diisi.';
+        return;
+      }
+
+      tokenBox.classList.remove('show');
+      tokenResult.value = '';
+      outBox.textContent = `Mengirim request (${method}) dengan client_id="${client_id}"...`;
+
       try {
-        const res = await fetch('/api/transactions/history', {
+        const res = await fetch('/api/token', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({
-            method,
-            access_token: accessInput.value.trim(),
-            date_range: document.getElementById('date-range-input').value,
-            cookie: document.getElementById('cookie-input').value.trim()
-          })
+          body: JSON.stringify({ client_id, refresh_token, method })
         });
         const data = await res.json();
-        out.textContent = JSON.stringify(data, null, 2);
-      } catch (err) {
-        out.textContent = JSON.stringify({ success: false, error: err.message }, null, 2);
-      }
-    });
-
-    document.getElementById('form-qris').addEventListener('submit', async (e) => {
-      e.preventDefault();
-      const out = document.getElementById('out-qris');
-      const qrBox = document.getElementById('qr-result');
-      out.textContent = 'Membuat QRIS bernominal...';
-      try {
-        const res = await fetch('/api/qris/nominal', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({
-            qr_string: document.getElementById('qris-manual-input').value.trim(),
-            amount: document.getElementById('qris-nominal-input').value.trim()
-          })
-        });
-        const data = await res.json();
-        if (data.success && data.qris_dynamic) {
-          document.getElementById('qris-dynamic-text').value = data.qris_dynamic;
-          document.getElementById('qr-img').src =
-            `https://api.qrserver.com/v1/create-qr-code/?size=220x220&data=${encodeURIComponent(data.qris_dynamic)}`;
-          qrBox.classList.add('show');
+        if (data.success && data.access_token) {
+          tokenResult.value = data.access_token;
+          tokenBox.classList.add('show');
         }
-        out.textContent = JSON.stringify(data, null, 2);
+        outBox.textContent = JSON.stringify(data, null, 2);
       } catch (err) {
-        out.textContent = JSON.stringify({ success: false, error: err.message }, null, 2);
+        outBox.textContent = JSON.stringify({ success: false, error: err.message }, null, 2);
       }
+    }
+
+    document.getElementById('form-token').addEventListener('submit', (e) => {
+      e.preventDefault();
+      runRequest(false);
     });
 
-    document.getElementById('btn-copy-qris').addEventListener('click', () => {
-      const val = document.getElementById('qris-dynamic-text').value;
-      if (val) navigator.clipboard.writeText(val);
+    document.getElementById('btn-run-all').addEventListener('click', () => {
+      runRequest(true);
     });
+
+    document.getElementById('btn-copy').addEventListener('click', () => {
+      if (tokenResult.value) navigator.clipboard.writeText(tokenResult.value);
+    });
+
+    loadMethods();
   </script>
 </body>
 </html>
