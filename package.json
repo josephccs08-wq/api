@@ -1,7 +1,7 @@
 {
-  "name": "gobiz-history-multi-method-v6",
-  "version": "6.0.0",
-  "description": "Menyimpan metode refresh token yang terbukti berhasil (gobiz_wrapped_data_goid_token) dan menyediakan banyak metode cek history transaksi berbasis access_token beserta deteksi metode yang berhasil",
+  "name": "gobiz-qris-integration-v7",
+  "version": "7.0.0",
+  "description": "Menyimpan metode refresh token (gobiz_wrapped_data_goid_token) + membuat pembayaran QRIS (POST /integrations/payment/outlets/{outlet_id}/v2/transactions) & cek status transaksi QRIS (GET /integrations/payment/outlets/{outlet_id}/v1/transactions/{id})",
   "main": "api/index.js",
   "scripts": {
     "start": "node api/index.js",

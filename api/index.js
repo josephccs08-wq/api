@@ -9,9 +9,10 @@ const {
   fetchAccessTokenOnly
 } = require('../lib/token');
 const {
-  HISTORY_METHOD_CATALOG,
-  checkTransactionHistory
-} = require('../lib/history');
+  ENVIRONMENTS,
+  createQrisPayment,
+  checkQrisTransactionStatus
+} = require('../lib/qris');
 
 const app = express();
 const publicDir = path.join(__dirname, '..', 'public');
@@ -19,7 +20,7 @@ const publicDir = path.join(__dirname, '..', 'public');
 app.use((req, res, next) => {
   res.setHeader('Access-Control-Allow-Origin', '*');
   res.setHeader('Access-Control-Allow-Methods', 'GET, POST, OPTIONS');
-  res.setHeader('Access-Control-Allow-Headers', 'Content-Type, Authorization');
+  res.setHeader('Access-Control-Allow-Headers', 'Content-Type, Authorization, Idempotency-Key');
   if (req.method === 'OPTIONS') {
     return res.status(204).end();
   }
@@ -30,6 +31,12 @@ app.use(express.json({ limit: '1mb' }));
 app.use(express.urlencoded({ extended: true }));
 app.use(express.static(publicDir));
 
+function extractBearer(req, src) {
+  const authHeader = req.headers.authorization || '';
+  const bearerToken = authHeader.startsWith('Bearer ') ? authHeader.slice(7).trim() : '';
+  return src.access_token || src.token || bearerToken;
+}
+
 app.get('/api/methods', (req, res) => {
   res.json({
     success: true,
@@ -37,16 +44,12 @@ app.get('/api/methods', (req, res) => {
     default_client_id: DEFAULT_CLIENT_ID,
     default_app_version: DEFAULT_APP_VERSION,
     default_endpoint: DEFAULT_ENDPOINT,
-    token_methods: [
-      ...TOKEN_METHOD_CATALOG,
-      { id: 'auto_all', short_name: 'Auto (Stop di Sukses Pertama)', label: '4. [Otomatis] Jalankan Berurutan & Berhenti Saat Berhasil', url: 'ALL' },
-      { id: 'compare_all', short_name: 'Uji Semua Metode Token', label: '5. [Diagnostik] Uji Semua Metode Token', url: 'ALL' }
-    ],
-    history_methods: [
-      ...HISTORY_METHOD_CATALOG,
-      { id: 'auto_all', short_name: 'Auto History (Stop di Sukses Pertama)', label: '8. [Otomatis] Cek Berurutan & Berhenti Saat Berhasil', http_method: 'MULTI', url: 'ALL' },
-      { id: 'compare_all', short_name: 'Uji Semua Metode History', label: '9. [Diagnostik] Uji Semua Metode History & Tampilkan Mana Yang Berhasil', http_method: 'MULTI', url: 'ALL' }
-    ]
+    environments: ENVIRONMENTS,
+    token_methods: TOKEN_METHOD_CATALOG,
+    qris_endpoints: {
+      create_v2: 'POST {base_url}/integrations/payment/outlets/{outlet_id}/v2/transactions',
+      check_v1: 'GET {base_url}/integrations/payment/outlets/{outlet_id}/v1/transactions/{id}'
+    }
   });
 });
 
@@ -68,17 +71,13 @@ async function handleTokenRequest(req, res) {
       nestedData.app_version ||
       DEFAULT_APP_VERSION;
     const method = src.method || SAVED_WINNING_METHOD;
-    const stop_on_first_success =
-      typeof src.stop_on_first_success === 'boolean'
-        ? src.stop_on_first_success
-        : method !== 'compare_all';
 
     const result = await fetchAccessTokenOnly({
       refresh_token,
       client_id,
       app_version,
       method,
-      stop_on_first_success
+      stop_on_first_success: method === 'auto_all'
     });
 
     res.status(result.success ? 200 : result.http_status || 400).json(result);
@@ -90,31 +89,46 @@ async function handleTokenRequest(req, res) {
   }
 }
 
-async function handleHistoryRequest(req, res) {
+async function handleCreateQris(req, res) {
+  try {
+    const src = req.body || {};
+    const access_token = extractBearer(req, src);
+    const idempotency_key = src.idempotency_key || req.headers['idempotency-key'] || '';
+
+    const result = await createQrisPayment({
+      access_token,
+      outlet_id: src.outlet_id,
+      environment: src.environment || 'sandbox',
+      base_url: src.base_url || '',
+      idempotency_key,
+      order_id: src.order_id || (src.transaction_details && src.transaction_details.order_id) || '',
+      gross_amount: src.gross_amount ?? (src.transaction_details && src.transaction_details.gross_amount) ?? 3000,
+      currency: src.currency || (src.transaction_details && src.transaction_details.currency) || 'IDR',
+      item_details: src.item_details || null,
+      customer_details: src.customer_details || null,
+      metadata: src.metadata || {}
+    });
+
+    res.status(result.success ? 200 : result.http_status || 400).json(result);
+  } catch (err) {
+    res.status(400).json({
+      success: false,
+      error: err.message
+    });
+  }
+}
+
+async function handleCheckQris(req, res) {
   try {
     const src = req.method === 'POST' ? (req.body || {}) : (req.query || {});
-    const authHeader = req.headers.authorization || '';
-    const bearerToken = authHeader.startsWith('Bearer ') ? authHeader.slice(7).trim() : '';
-    const access_token = src.access_token || src.token || bearerToken;
-    const method = src.method || 'compare_all';
-    const stop_on_first_success =
-      typeof src.stop_on_first_success === 'boolean'
-        ? src.stop_on_first_success
-        : method === 'auto_all';
+    const access_token = extractBearer(req, src);
 
-    const result = await checkTransactionHistory({
+    const result = await checkQrisTransactionStatus({
       access_token,
-      app_version: src.app_version || DEFAULT_APP_VERSION,
-      method,
-      stop_on_first_success,
-      endpoint_override: src.endpoint || src.url || '',
-      http_method: src.http_method || 'auto',
-      payload_override: src.payload || null,
-      merchant_id: src.merchant_id || '',
-      limit: src.limit || 20,
-      page: src.page || 1,
-      date_from: src.date_from || src.from || '',
-      date_to: src.date_to || src.to || ''
+      outlet_id: src.outlet_id,
+      transaction_id: src.transaction_id || src.id,
+      environment: src.environment || 'sandbox',
+      base_url: src.base_url || ''
     });
 
     res.status(result.success ? 200 : result.http_status || 400).json(result);
@@ -129,12 +143,10 @@ async function handleHistoryRequest(req, res) {
 app.post('/api/token', handleTokenRequest);
 app.get('/api/token', handleTokenRequest);
 app.post('/api/token/refresh', handleTokenRequest);
-app.post('/api/gobiz', handleTokenRequest);
 
-app.post('/api/transactions/history', handleHistoryRequest);
-app.get('/api/transactions/history', handleHistoryRequest);
-app.post('/api/history', handleHistoryRequest);
-app.get('/api/history', handleHistoryRequest);
+app.post('/api/qris/create', handleCreateQris);
+app.post('/api/qris/status', handleCheckQris);
+app.get('/api/qris/status', handleCheckQris);
 
 app.get('*', (req, res) => {
   res.sendFile(path.join(publicDir, 'index.html'));

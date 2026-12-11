@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>GOBIZ V6 • MULTI METODE CEK HISTORY TRANSAKSI</title>
+  <title>GOBIZ V7 • BUAT PEMBAYARAN QRIS V2 & CEK STATUS V1</title>
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; }
     body {
@@ -13,7 +13,7 @@
       padding: 16px;
     }
     .wrap {
-      max-width: 1000px;
+      max-width: 1020px;
       margin: 0 auto;
       display: grid;
       gap: 16px;
@@ -53,12 +53,12 @@
       margin-bottom: 12px;
     }
     textarea {
-      min-height: 72px;
+      min-height: 70px;
       resize: vertical;
     }
     .grid-2 {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
       gap: 12px;
     }
     .row-btn {
@@ -90,39 +90,15 @@
       font-size: 12px;
       margin-bottom: 12px;
     }
-    .banner {
-      margin-top: 12px;
-      padding: 10px 12px;
-      border: 2px solid #0a0a0a;
-      background: #d8ffea;
+    .qris-panel {
       display: none;
-      font-size: 12px;
-    }
-    .banner.show { display: block; }
-    .method-list {
       margin-top: 12px;
-      display: grid;
-      gap: 8px;
-    }
-    .method-item {
+      padding: 12px;
       border: 2px solid #0a0a0a;
-      padding: 10px 12px;
-      background: #fafafa;
+      background: #eefcf5;
       font-size: 12px;
     }
-    .method-item.ok { background: #d8ffea; }
-    .method-item.fail { background: #ffe8e8; }
-    .badge {
-      display: inline-block;
-      padding: 2px 6px;
-      border: 1.5px solid #0a0a0a;
-      font-weight: 800;
-      font-size: 11px;
-      margin-right: 6px;
-      background: #ffffff;
-    }
-    .method-item.ok .badge { background: #5ef2b5; }
-    .method-item.fail .badge { background: #ff9c9c; }
+    .qris-panel.show { display: block; }
     .out-box {
       margin-top: 12px;
       padding: 12px;
@@ -132,21 +108,20 @@
       font-size: 12px;
       white-space: pre-wrap;
       word-break: break-all;
-      max-height: 440px;
+      max-height: 460px;
       overflow: auto;
     }
   </style>
 </head>
 <body>
   <div class="wrap">
-    <h1>GOBIZ V6 • METODE TOKEN TERSIMPAN + MULTI METODE CEK HISTORY</h1>
+    <h1>GOBIZ V7 • QRIS V2 CREATE & V1 STATUS CHECK</h1>
 
     <section class="card">
-      <h2>1. Ambil Access Token (Metode Berhasil Tersimpan)</h2>
+      <h2>1. Ambil Access Token (Metode Tersimpan)</h2>
       <div class="saved-note">
-        <strong>Metode Tersimpan:</strong> <code>gobiz_wrapped_data_goid_token</code> (POST <code>https://api.gobiz.co.id/goid/token</code> dengan payload <code>{ client_id, grant_type: "refresh_token", data: { refresh_token } }</code>).
+        <strong>Metode Tersimpan:</strong> <code>gobiz_wrapped_data_goid_token</code> (POST <code>https://api.gobiz.co.id/goid/token</code>).
       </div>
-
       <form id="form-token">
         <div class="grid-2">
           <div>
@@ -158,198 +133,144 @@
             <input id="app-version-input" type="text" value="platform-v3.131.0-93e290ae" />
           </div>
         </div>
-
         <label for="refresh-token-input">Refresh Token</label>
         <textarea id="refresh-token-input" placeholder="Tempel refresh_token di sini..." required></textarea>
-
-        <label for="token-method-select">Metode Token</label>
-        <select id="token-method-select">
-          <option value="gobiz_wrapped_data_goid_token" selected>1. [Tersimpan Berhasil] Wrapped data.refresh_token (/goid/token)</option>
-        </select>
-
         <div class="row-btn">
-          <button type="submit">Ambil & Pakai Access Token</button>
-          <button id="btn-copy-at" class="yellow" type="button">Salin Access Token</button>
+          <button type="submit">Ambil & Isi Access Token</button>
         </div>
       </form>
     </section>
 
     <section class="card">
-      <h2>2. Cek History Transaksi (Berbagai Metode)</h2>
-      <form id="form-history">
+      <h2>2. Buat Pembayaran QRIS (POST /integrations/payment/outlets/{outlet_id}/v2/transactions)</h2>
+      <form id="form-create-qris">
         <label for="access-token-input">Access Token (Bearer)</label>
-        <textarea id="access-token-input" placeholder="Otomatis terisi setelah ambil token, atau tempel access_token di sini..." required></textarea>
-
-        <label for="history-method-select">Pilih Metode History</label>
-        <select id="history-method-select">
-          <option value="compare_all" selected>9. [Diagnostik] Uji Semua Metode History & Tampilkan Mana Yang Berhasil</option>
-        </select>
+        <textarea id="access-token-input" placeholder="Otomatis terisi dari Langkah 1, atau tempel access_token di sini..." required></textarea>
 
         <div class="grid-2">
           <div>
-            <label for="merchant-id-input">Merchant ID (Opsional)</label>
-            <input id="merchant-id-input" type="text" placeholder="Contoh: G123456789" />
+            <label for="env-select">Environment</label>
+            <select id="env-select">
+              <option value="sandbox" selected>Sandbox (https://api.sandbox.gobiz.co.id)</option>
+              <option value="production">Production (https://api.gobiz.co.id)</option>
+            </select>
           </div>
           <div>
-            <label for="limit-input">Limit</label>
-            <input id="limit-input" type="number" value="20" min="1" max="100" />
+            <label for="outlet-id-input">Outlet ID</label>
+            <input id="outlet-id-input" type="text" value="G000012345" required />
           </div>
           <div>
-            <label for="from-input">Dari Tanggal (Opsional)</label>
-            <input id="from-input" type="text" placeholder="YYYY-MM-DD" />
+            <label for="order-id-input">Order ID</label>
+            <input id="order-id-input" type="text" value="order-1234" required />
           </div>
           <div>
-            <label for="to-input">Sampai Tanggal (Opsional)</label>
-            <input id="to-input" type="text" placeholder="YYYY-MM-DD" />
+            <label for="gross-amount-input">Gross Amount (IDR)</label>
+            <input id="gross-amount-input" type="number" value="3000" min="1" required />
           </div>
         </div>
 
-        <label for="endpoint-override-input">Endpoint Kustom (Opsional)</label>
-        <input id="endpoint-override-input" type="text" placeholder="Contoh: https://api.gobiz.co.id/api/v1/transactions/search" />
+        <label for="idempotency-input">Idempotency-Key (Kosongkan untuk auto-UUID)</label>
+        <input id="idempotency-input" type="text" placeholder="Contoh: idem-order-1234-001" />
+
+        <div class="grid-2">
+          <div>
+            <label for="item-id-input">Item SKU / ID</label>
+            <input id="item-id-input" type="text" value="SKU-000123" />
+          </div>
+          <div>
+            <label for="item-name-input">Item Name</label>
+            <input id="item-name-input" type="text" value="Item sample no.1" />
+          </div>
+          <div>
+            <label for="item-brand-input">Item Brand</label>
+            <input id="item-brand-input" type="text" value="sample brand" />
+          </div>
+          <div>
+            <label for="item-category-input">Item Category</label>
+            <input id="item-category-input" type="text" value="others" />
+          </div>
+        </div>
+
+        <div class="grid-2">
+          <div>
+            <label for="cust-first-input">Customer First Name</label>
+            <input id="cust-first-input" type="text" value="John" />
+          </div>
+          <div>
+            <label for="cust-last-input">Customer Last Name</label>
+            <input id="cust-last-input" type="text" value="Doe" />
+          </div>
+          <div>
+            <label for="cust-email-input">Customer Email</label>
+            <input id="cust-email-input" type="email" value="john@example.com" />
+          </div>
+          <div>
+            <label for="cust-phone-input">Customer Phone</label>
+            <input id="cust-phone-input" type="text" value="+628111000123" />
+          </div>
+        </div>
 
         <div class="row-btn">
-          <button type="submit" class="blue">Jalankan Metode History Terpilih</button>
-          <button id="btn-test-all-history" class="yellow" type="button">Uji Semua Metode History</button>
+          <button type="submit">Buat QRIS V2</button>
+          <button id="btn-copy-qris" class="yellow" type="button">Salin QRIS String</button>
         </div>
       </form>
 
-      <div id="history-banner" class="banner"></div>
-      <div id="history-method-list" class="method-list"></div>
-      <div id="out-box" class="out-box">Siap. Pilih metode history lalu klik jalankan.</div>
+      <div id="qris-panel" class="qris-panel">
+        <div id="qris-meta" style="margin-bottom:8px;"></div>
+        <label for="qris-string-box">QRIS String</label>
+        <textarea id="qris-string-box" readonly></textarea>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>3. Cek Status Transaksi (GET /integrations/payment/outlets/{outlet_id}/v1/transactions/{id})</h2>
+      <form id="form-check-qris">
+        <div class="grid-2">
+          <div>
+            <label for="check-outlet-id-input">Outlet ID</label>
+            <input id="check-outlet-id-input" type="text" value="G000012345" required />
+          </div>
+          <div>
+            <label for="check-tx-id-input">Transaction ID</label>
+            <input id="check-tx-id-input" type="text" placeholder="Otomatis terisi dari Langkah 2 (contoh: 71839e9c-944b-40ce-bd31-8a76db666f36)" required />
+          </div>
+        </div>
+        <div class="row-btn">
+          <button type="submit" class="blue">Cek Status Transaksi V1</button>
+        </div>
+      </form>
+
+      <div id="out-box" class="out-box">Siap. Buat transaksi QRIS di Langkah 2 atau cek status transaksi di Langkah 3.</div>
     </section>
   </div>
 
   <script>
-    const tokenMethodSelect = document.getElementById('token-method-select');
-    const historyMethodSelect = document.getElementById('history-method-select');
     const accessTokenInput = document.getElementById('access-token-input');
-    const historyBanner = document.getElementById('history-banner');
-    const historyMethodList = document.getElementById('history-method-list');
+    const outletIdInput = document.getElementById('outlet-id-input');
+    const checkOutletIdInput = document.getElementById('check-outlet-id-input');
+    const checkTxIdInput = document.getElementById('check-tx-id-input');
+    const qrisPanel = document.getElementById('qris-panel');
+    const qrisMeta = document.getElementById('qris-meta');
+    const qrisStringBox = document.getElementById('qris-string-box');
     const outBox = document.getElementById('out-box');
 
-    async function loadMethods() {
-      try {
-        const res = await fetch('/api/methods');
-        const data = await res.json();
-        if (data.success) {
-          if (Array.isArray(data.token_methods)) {
-            tokenMethodSelect.innerHTML = '';
-            for (const m of data.token_methods) {
-              const opt = document.createElement('option');
-              opt.value = m.id;
-              opt.textContent = m.label;
-              tokenMethodSelect.appendChild(opt);
-            }
-            tokenMethodSelect.value = data.saved_winning_method || 'gobiz_wrapped_data_goid_token';
-          }
-          if (Array.isArray(data.history_methods)) {
-            historyMethodSelect.innerHTML = '';
-            for (const m of data.history_methods) {
-              const opt = document.createElement('option');
-              opt.value = m.id;
-              opt.textContent = m.label;
-              historyMethodSelect.appendChild(opt);
-            }
-            historyMethodSelect.value = 'compare_all';
-          }
-        }
-      } catch {
-        // pertahankan default
-      }
-    }
-
-    function renderHistoryCards(attempts) {
-      historyMethodList.innerHTML = '';
-      if (!Array.isArray(attempts) || attempts.length === 0) return;
-
-      for (const att of attempts) {
-        const div = document.createElement('div');
-        div.className = `method-item ${att.status === 'BERHASIL' ? 'ok' : 'fail'}`;
-        const txInfo = typeof att.transactions_count === 'number' ? ` | Item: ${att.transactions_count}` : '';
-        const errInfo = att.error ? ` | Pesan: ${String(att.error)}` : '';
-        div.innerHTML = `
-          <div>
-            <span class="badge">${att.status}</span>
-            <span class="badge">${att.http_method}</span>
-            <span class="badge">HTTP ${att.http_status}</span>
-            <span class="badge">${att.duration_ms} ms</span>
-            <strong>${att.short_name || att.id}</strong>${txInfo}
-          </div>
-          <div style="margin-top:4px; color:#333;">URL: ${att.url}${errInfo}</div>
-        `;
-        historyMethodList.appendChild(div);
-      }
-    }
-
-    async function runHistory(forceAll = false) {
-      const access_token = accessTokenInput.value.trim();
-      const app_version = document.getElementById('app-version-input').value.trim();
-      const merchant_id = document.getElementById('merchant-id-input').value.trim();
-      const limit = Number(document.getElementById('limit-input').value) || 20;
-      const date_from = document.getElementById('from-input').value.trim();
-      const date_to = document.getElementById('to-input').value.trim();
-      const endpoint = document.getElementById('endpoint-override-input').value.trim();
-      const method = forceAll ? 'compare_all' : historyMethodSelect.value;
-
-      if (!access_token) {
-        outBox.textContent = 'access_token wajib diisi.';
-        return;
-      }
-
-      historyBanner.classList.remove('show');
-      historyMethodList.innerHTML = '';
-      outBox.textContent = `Menjalankan cek history (${method})...`;
-
-      try {
-        const res = await fetch('/api/transactions/history', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({
-            access_token,
-            app_version,
-            method,
-            merchant_id,
-            limit,
-            date_from,
-            date_to,
-            endpoint
-          })
-        });
-        const data = await res.json();
-        renderHistoryCards(data.attempts);
-
-        if (data.success) {
-          const okCount = data.summary ? data.summary.total_success : 1;
-          const totCount = data.summary ? data.summary.total_tested : 1;
-          historyBanner.innerHTML = `
-            <strong>METODE HISTORY BERHASIL:</strong> ${data.method_name || data.method_used}
-            (<code>${data.method_used}</code>) — ${okCount}/${totCount} metode berhasil | Jumlah item: <strong>${data.transactions_count}</strong>
-          `;
-          historyBanner.classList.add('show');
-        } else {
-          historyBanner.innerHTML = `<strong>BELUM ADA METODE HISTORY YANG BERHASIL.</strong> Periksa status HTTP/pesan tiap metode di bawah.`;
-          historyBanner.classList.add('show');
-        }
-
-        outBox.textContent = JSON.stringify(data, null, 2);
-      } catch (err) {
-        outBox.textContent = JSON.stringify({ success: false, error: err.message }, null, 2);
-      }
-    }
+    outletIdInput.addEventListener('input', () => {
+      checkOutletIdInput.value = outletIdInput.value;
+    });
 
     document.getElementById('form-token').addEventListener('submit', async (e) => {
       e.preventDefault();
       const client_id = document.getElementById('client-id-input').value.trim();
       const app_version = document.getElementById('app-version-input').value.trim();
       const refresh_token = document.getElementById('refresh-token-input').value.trim();
-      const method = tokenMethodSelect.value;
 
       outBox.textContent = 'Mengambil access_token dengan metode tersimpan...';
       try {
         const res = await fetch('/api/token', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ client_id, app_version, refresh_token, method })
+          body: JSON.stringify({ client_id, app_version, refresh_token })
         });
         const data = await res.json();
         if (data.success && data.access_token) {
@@ -361,20 +282,112 @@
       }
     });
 
-    document.getElementById('form-history').addEventListener('submit', (e) => {
+    document.getElementById('form-create-qris').addEventListener('submit', async (e) => {
       e.preventDefault();
-      runHistory(false);
+      const access_token = accessTokenInput.value.trim();
+      const environment = document.getElementById('env-select').value;
+      const outlet_id = outletIdInput.value.trim();
+      const order_id = document.getElementById('order-id-input').value.trim();
+      const gross_amount = Number(document.getElementById('gross-amount-input').value) || 3000;
+      const idempotency_key = document.getElementById('idempotency-input').value.trim();
+
+      const item_details = [
+        {
+          id: document.getElementById('item-id-input').value.trim() || 'SKU-000123',
+          price: gross_amount,
+          quantity: 1,
+          name: document.getElementById('item-name-input').value.trim() || 'Item sample no.1',
+          brand: document.getElementById('item-brand-input').value.trim() || 'sample brand',
+          category: document.getElementById('item-category-input').value.trim() || 'others',
+          merchant_name: null
+        }
+      ];
+
+      const customer_details = {
+        first_name: document.getElementById('cust-first-input').value.trim() || 'John',
+        last_name: document.getElementById('cust-last-input').value.trim() || 'Doe',
+        email: document.getElementById('cust-email-input').value.trim() || 'john@example.com',
+        phone: document.getElementById('cust-phone-input').value.trim() || '+628111000123'
+      };
+
+      qrisPanel.classList.remove('show');
+      outBox.textContent = 'Membuat transaksi QRIS V2...';
+
+      try {
+        const res = await fetch('/api/qris/create', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            access_token,
+            environment,
+            outlet_id,
+            idempotency_key,
+            order_id,
+            gross_amount,
+            currency: 'IDR',
+            item_details,
+            customer_details,
+            metadata: {}
+          })
+        });
+        const data = await res.json();
+
+        if (data.transaction_id) {
+          checkOutletIdInput.value = outlet_id;
+          checkTxIdInput.value = data.transaction_id;
+        }
+
+        if (data.qris_string) {
+          qrisStringBox.value = data.qris_string;
+          const qrLinkHtml = data.qr_code_url
+            ? ` | QR URL: <a href="${data.qr_code_url}" target="_blank" rel="noreferrer">${data.qr_code_url}</a>`
+            : '';
+          qrisMeta.innerHTML = `<strong>ID:</strong> <code>${data.transaction_id}</code> | <strong>Status:</strong> <code>${data.status}</code>${qrLinkHtml}`;
+          qrisPanel.classList.add('show');
+        }
+
+        outBox.textContent = JSON.stringify(data, null, 2);
+      } catch (err) {
+        outBox.textContent = JSON.stringify({ success: false, error: err.message }, null, 2);
+      }
     });
 
-    document.getElementById('btn-test-all-history').addEventListener('click', () => {
-      runHistory(true);
+    document.getElementById('form-check-qris').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const access_token = accessTokenInput.value.trim();
+      const environment = document.getElementById('env-select').value;
+      const outlet_id = checkOutletIdInput.value.trim();
+      const transaction_id = checkTxIdInput.value.trim();
+
+      outBox.textContent = 'Mengecek status transaksi QRIS V1...';
+      try {
+        const res = await fetch('/api/qris/status', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            access_token,
+            environment,
+            outlet_id,
+            transaction_id
+          })
+        });
+        const data = await res.json();
+
+        if (data.qris_string) {
+          qrisStringBox.value = data.qris_string;
+          qrisMeta.innerHTML = `<strong>ID:</strong> <code>${data.transaction_id}</code> | <strong>Status:</strong> <code>${data.status}</code> | <strong>Settlement:</strong> <code>${data.settlement_at || 'null'}</code>`;
+          qrisPanel.classList.add('show');
+        }
+
+        outBox.textContent = JSON.stringify(data, null, 2);
+      } catch (err) {
+        outBox.textContent = JSON.stringify({ success: false, error: err.message }, null, 2);
+      }
     });
 
-    document.getElementById('btn-copy-at').addEventListener('click', () => {
-      if (accessTokenInput.value) navigator.clipboard.writeText(accessTokenInput.value);
+    document.getElementById('btn-copy-qris').addEventListener('click', () => {
+      if (qrisStringBox.value) navigator.clipboard.writeText(qrisStringBox.value);
     });
-
-    loadMethods();
   </script>
 </body>
 </html>
