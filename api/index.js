@@ -33,7 +33,8 @@ app.get('/api/methods', (req, res) => {
     default_endpoint: DEFAULT_ENDPOINT,
     methods: [
       ...TOKEN_METHOD_CATALOG,
-      { id: 'auto_all', label: '6. [Otomatis] Coba Semua Variasi Berurutan Sampai Dapat Access Token', url: 'ALL' }
+      { id: 'auto_all', short_name: 'Auto (Stop di Sukses Pertama)', label: '6. [Otomatis] Jalankan Berurutan & Berhenti Saat Berhasil', url: 'ALL' },
+      { id: 'compare_all', short_name: 'Uji Semua Metode', label: '7. [Diagnostik] Uji Semua 5 Metode & Tampilkan Mana Saja Yang Berhasil', url: 'ALL' }
     ]
   });
 });
@@ -56,12 +57,17 @@ async function handleTokenRequest(req, res) {
       nestedData.app_version ||
       DEFAULT_APP_VERSION;
     const method = src.method || 'gobiz_wrapped_data_goid_token';
+    const stop_on_first_success =
+      typeof src.stop_on_first_success === 'boolean'
+        ? src.stop_on_first_success
+        : method !== 'compare_all';
 
     const result = await fetchAccessTokenOnly({
       refresh_token,
       client_id,
       app_version,
-      method
+      method,
+      stop_on_first_success
     });
 
     res.status(result.success ? 200 : result.http_status || 400).json(result);

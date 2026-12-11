@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>AMBIL ACCESS TOKEN V3 (POLA DATA.REFRESH_TOKEN)</title>
+  <title>AMBIL ACCESS TOKEN V4 (DETEKSI METODE BERHASIL)</title>
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; }
     body {
@@ -13,7 +13,7 @@
       padding: 16px;
     }
     .wrap {
-      max-width: 920px;
+      max-width: 960px;
       margin: 0 auto;
       display: grid;
       gap: 16px;
@@ -47,7 +47,7 @@
       margin-bottom: 12px;
     }
     textarea {
-      min-height: 78px;
+      min-height: 76px;
       resize: vertical;
     }
     .row-btn {
@@ -67,18 +67,56 @@
       cursor: pointer;
     }
     button.yellow { background: #ffe600; }
+    button.blue { background: #9ad0ff; }
     button:active {
       transform: translate(2px, 2px);
       box-shadow: none;
     }
-    .token-box {
+    .banner-winner {
       margin-top: 14px;
+      padding: 12px;
+      border: 2px solid #0a0a0a;
+      background: #d8ffea;
+      display: none;
+      font-size: 13px;
+    }
+    .banner-winner.show { display: block; }
+    .token-box {
+      margin-top: 12px;
       padding: 12px;
       border: 2px solid #0a0a0a;
       background: #eefcf5;
       display: none;
     }
     .token-box.show { display: block; }
+    .method-list {
+      margin-top: 14px;
+      display: grid;
+      gap: 8px;
+    }
+    .method-item {
+      border: 2px solid #0a0a0a;
+      padding: 10px 12px;
+      background: #fafafa;
+      font-size: 12px;
+    }
+    .method-item.ok {
+      background: #d8ffea;
+    }
+    .method-item.fail {
+      background: #ffe8e8;
+    }
+    .badge {
+      display: inline-block;
+      padding: 2px 6px;
+      border: 1.5px solid #0a0a0a;
+      font-weight: 800;
+      font-size: 11px;
+      margin-right: 6px;
+      background: #ffffff;
+    }
+    .method-item.ok .badge { background: #5ef2b5; }
+    .method-item.fail .badge { background: #ff9c9c; }
     .out-box {
       margin-top: 14px;
       padding: 12px;
@@ -95,7 +133,7 @@
 </head>
 <body>
   <div class="wrap">
-    <h1>AMBIL ACCESS TOKEN V3 • POLA DATA.REFRESH_TOKEN + CLIENT ID</h1>
+    <h1>AMBIL ACCESS TOKEN V4 • DETEKSI METODE MANA YANG BERHASIL</h1>
 
     <section class="card">
       <form id="form-token">
@@ -114,10 +152,12 @@
         </select>
 
         <div class="row-btn">
-          <button type="submit">Ambil Access Token</button>
-          <button id="btn-run-all" class="yellow" type="button">Coba Semua Variasi</button>
+          <button type="submit">Jalankan Metode Terpilih</button>
+          <button id="btn-compare-all" class="yellow" type="button">Uji Semua Metode (Cari Yang Berhasil)</button>
         </div>
       </form>
+
+      <div id="winner-banner" class="banner-winner"></div>
 
       <div id="token-box" class="token-box">
         <label for="access-token-result">Access Token Berhasil Didapat</label>
@@ -125,7 +165,8 @@
         <button id="btn-copy" type="button">Salin Access Token</button>
       </div>
 
-      <div id="out-box" class="out-box">Siap. Default menggunakan pola POST https://api.gobiz.co.id/goid/token dengan payload terbungkus data.refresh_token.</div>
+      <div id="method-list" class="method-list"></div>
+      <div id="out-box" class="out-box">Klik "Jalankan Metode Terpilih" atau "Uji Semua Metode (Cari Yang Berhasil)" untuk melihat status tiap metode.</div>
     </section>
   </div>
 
@@ -134,6 +175,8 @@
     const outBox = document.getElementById('out-box');
     const tokenBox = document.getElementById('token-box');
     const tokenResult = document.getElementById('access-token-result');
+    const winnerBanner = document.getElementById('winner-banner');
+    const methodList = document.getElementById('method-list');
 
     async function loadMethods() {
       try {
@@ -154,11 +197,32 @@
       }
     }
 
-    async function runRequest(forceAll = false) {
+    function renderMethodCards(attempts) {
+      methodList.innerHTML = '';
+      if (!Array.isArray(attempts) || attempts.length === 0) return;
+
+      for (const att of attempts) {
+        const div = document.createElement('div');
+        div.className = `method-item ${att.got_access_token ? 'ok' : 'fail'}`;
+        const errText = att.error ? ` | Pesan: ${String(att.error)}` : '';
+        div.innerHTML = `
+          <div>
+            <span class="badge">${att.status}</span>
+            <span class="badge">HTTP ${att.http_status}</span>
+            <span class="badge">${att.duration_ms} ms</span>
+            <strong>${att.short_name || att.id}</strong>
+          </div>
+          <div style="margin-top:4px; color:#333;">URL: ${att.url}${errText}</div>
+        `;
+        methodList.appendChild(div);
+      }
+    }
+
+    async function runRequest(forceCompareAll = false) {
       const client_id = document.getElementById('client-id-input').value.trim();
       const app_version = document.getElementById('app-version-input').value.trim();
       const refresh_token = document.getElementById('refresh-token-input').value.trim();
-      const method = forceAll ? 'auto_all' : methodSelect.value;
+      const method = forceCompareAll ? 'compare_all' : methodSelect.value;
 
       if (!refresh_token) {
         outBox.textContent = 'refresh_token wajib diisi.';
@@ -166,20 +230,43 @@
       }
 
       tokenBox.classList.remove('show');
+      winnerBanner.classList.remove('show');
       tokenResult.value = '';
-      outBox.textContent = `Mengirim request (${method})...`;
+      methodList.innerHTML = '';
+      outBox.textContent = `Menjalankan pengujian (${method})...`;
 
       try {
         const res = await fetch('/api/token', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ client_id, app_version, refresh_token, method })
+          body: JSON.stringify({
+            client_id,
+            app_version,
+            refresh_token,
+            method,
+            stop_on_first_success: !forceCompareAll && method === 'auto_all'
+          })
         });
         const data = await res.json();
+
+        renderMethodCards(data.attempts);
+
         if (data.success && data.access_token) {
           tokenResult.value = data.access_token;
           tokenBox.classList.add('show');
+          const okCount = data.summary ? data.summary.total_success : 1;
+          const totCount = data.summary ? data.summary.total_tested : 1;
+          winnerBanner.innerHTML = `
+            <strong>METODE BERHASIL:</strong> ${data.method_name || data.method_used}
+            (<code>${data.method_used}</code>) — Endpoint: <code>${data.endpoint_used}</code>
+            (Ringkasan: ${okCount}/${totCount} metode berhasil)
+          `;
+          winnerBanner.classList.add('show');
+        } else {
+          winnerBanner.innerHTML = `<strong>BELUM ADA METODE YANG MENGHASILKAN ACCESS TOKEN.</strong> Periksa daftar status di bawah untuk melihat respons tiap metode.`;
+          winnerBanner.classList.add('show');
         }
+
         outBox.textContent = JSON.stringify(data, null, 2);
       } catch (err) {
         outBox.textContent = JSON.stringify({ success: false, error: err.message }, null, 2);
@@ -191,7 +278,7 @@
       runRequest(false);
     });
 
-    document.getElementById('btn-run-all').addEventListener('click', () => {
+    document.getElementById('btn-compare-all').addEventListener('click', () => {
       runRequest(true);
     });
 
