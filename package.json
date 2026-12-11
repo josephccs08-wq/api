@@ -1,7 +1,7 @@
 {
-  "name": "gobiz-qris-neo-brutalist-api",
-  "version": "1.5.0",
-  "description": "Node.js + Express REST API dan Web UI Neo-Brutalist Minimalis untuk GoBiz Auth, Riwayat Transaksi, dan Konversi QRIS Bernominal EMVCo (Vercel Ready)",
+  "name": "gobiz-qris-simple",
+  "version": "1.6.0",
+  "description": "Refresh Token GoBiz, History Transaksi Portal GoFood Merchant, dan Konversi QRIS Bernominal + Tampilan QR",
   "main": "api/index.js",
   "scripts": {
     "start": "node api/index.js",
@@ -13,14 +13,5 @@
   "dependencies": {
     "express": "^4.21.2"
   },
-  "keywords": [
-    "gobiz",
-    "qris",
-    "emvco",
-    "crc16",
-    "express",
-    "vercel",
-    "neo-brutalist"
-  ],
   "license": "MIT"
 }
