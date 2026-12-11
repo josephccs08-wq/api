@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>GOBIZ TOKEN (METODE TERSIMPAN) + CEK RIWAYAT TRANSAKSI</title>
+  <title>GOBIZ V6 • MULTI METODE CEK HISTORY TRANSAKSI</title>
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; }
     body {
@@ -13,7 +13,7 @@
       padding: 16px;
     }
     .wrap {
-      max-width: 980px;
+      max-width: 1000px;
       margin: 0 auto;
       display: grid;
       gap: 16px;
@@ -53,12 +53,12 @@
       margin-bottom: 12px;
     }
     textarea {
-      min-height: 74px;
+      min-height: 72px;
       resize: vertical;
     }
     .grid-2 {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
       gap: 12px;
     }
     .row-btn {
@@ -90,6 +90,39 @@
       font-size: 12px;
       margin-bottom: 12px;
     }
+    .banner {
+      margin-top: 12px;
+      padding: 10px 12px;
+      border: 2px solid #0a0a0a;
+      background: #d8ffea;
+      display: none;
+      font-size: 12px;
+    }
+    .banner.show { display: block; }
+    .method-list {
+      margin-top: 12px;
+      display: grid;
+      gap: 8px;
+    }
+    .method-item {
+      border: 2px solid #0a0a0a;
+      padding: 10px 12px;
+      background: #fafafa;
+      font-size: 12px;
+    }
+    .method-item.ok { background: #d8ffea; }
+    .method-item.fail { background: #ffe8e8; }
+    .badge {
+      display: inline-block;
+      padding: 2px 6px;
+      border: 1.5px solid #0a0a0a;
+      font-weight: 800;
+      font-size: 11px;
+      margin-right: 6px;
+      background: #ffffff;
+    }
+    .method-item.ok .badge { background: #5ef2b5; }
+    .method-item.fail .badge { background: #ff9c9c; }
     .out-box {
       margin-top: 12px;
       padding: 12px;
@@ -106,7 +139,7 @@
 </head>
 <body>
   <div class="wrap">
-    <h1>GOBIZ V5 • METODE TOKEN TERSIMPAN + CEK HISTORY TRANSAKSI</h1>
+    <h1>GOBIZ V6 • METODE TOKEN TERSIMPAN + MULTI METODE CEK HISTORY</h1>
 
     <section class="card">
       <h2>1. Ambil Access Token (Metode Berhasil Tersimpan)</h2>
@@ -129,8 +162,8 @@
         <label for="refresh-token-input">Refresh Token</label>
         <textarea id="refresh-token-input" placeholder="Tempel refresh_token di sini..." required></textarea>
 
-        <label for="method-select">Metode Token</label>
-        <select id="method-select">
+        <label for="token-method-select">Metode Token</label>
+        <select id="token-method-select">
           <option value="gobiz_wrapped_data_goid_token" selected>1. [Tersimpan Berhasil] Wrapped data.refresh_token (/goid/token)</option>
         </select>
 
@@ -142,10 +175,15 @@
     </section>
 
     <section class="card">
-      <h2>2. Cek History Transaksi Menggunakan Access Token</h2>
+      <h2>2. Cek History Transaksi (Berbagai Metode)</h2>
       <form id="form-history">
         <label for="access-token-input">Access Token (Bearer)</label>
         <textarea id="access-token-input" placeholder="Otomatis terisi setelah ambil token, atau tempel access_token di sini..." required></textarea>
+
+        <label for="history-method-select">Pilih Metode History</label>
+        <select id="history-method-select">
+          <option value="compare_all" selected>9. [Diagnostik] Uji Semua Metode History & Tampilkan Mana Yang Berhasil</option>
+        </select>
 
         <div class="grid-2">
           <div>
@@ -166,39 +204,136 @@
           </div>
         </div>
 
-        <label for="endpoint-override-input">Endpoint Spesifik (Opsional — Kosongkan untuk Probe Otomatis)</label>
+        <label for="endpoint-override-input">Endpoint Kustom (Opsional)</label>
         <input id="endpoint-override-input" type="text" placeholder="Contoh: https://api.gobiz.co.id/api/v1/transactions/search" />
 
         <div class="row-btn">
-          <button type="submit" class="blue">Cek History Transaksi</button>
+          <button type="submit" class="blue">Jalankan Metode History Terpilih</button>
+          <button id="btn-test-all-history" class="yellow" type="button">Uji Semua Metode History</button>
         </div>
       </form>
 
-      <div id="out-box" class="out-box">Siap. Langkah 1 untuk dapat access_token, lalu Langkah 2 untuk mengecek history transaksi.</div>
+      <div id="history-banner" class="banner"></div>
+      <div id="history-method-list" class="method-list"></div>
+      <div id="out-box" class="out-box">Siap. Pilih metode history lalu klik jalankan.</div>
     </section>
   </div>
 
   <script>
-    const methodSelect = document.getElementById('method-select');
+    const tokenMethodSelect = document.getElementById('token-method-select');
+    const historyMethodSelect = document.getElementById('history-method-select');
     const accessTokenInput = document.getElementById('access-token-input');
+    const historyBanner = document.getElementById('history-banner');
+    const historyMethodList = document.getElementById('history-method-list');
     const outBox = document.getElementById('out-box');
 
     async function loadMethods() {
       try {
         const res = await fetch('/api/methods');
         const data = await res.json();
-        if (data.success && Array.isArray(data.methods)) {
-          methodSelect.innerHTML = '';
-          for (const m of data.methods) {
-            const opt = document.createElement('option');
-            opt.value = m.id;
-            opt.textContent = m.label;
-            methodSelect.appendChild(opt);
+        if (data.success) {
+          if (Array.isArray(data.token_methods)) {
+            tokenMethodSelect.innerHTML = '';
+            for (const m of data.token_methods) {
+              const opt = document.createElement('option');
+              opt.value = m.id;
+              opt.textContent = m.label;
+              tokenMethodSelect.appendChild(opt);
+            }
+            tokenMethodSelect.value = data.saved_winning_method || 'gobiz_wrapped_data_goid_token';
           }
-          methodSelect.value = data.saved_winning_method || 'gobiz_wrapped_data_goid_token';
+          if (Array.isArray(data.history_methods)) {
+            historyMethodSelect.innerHTML = '';
+            for (const m of data.history_methods) {
+              const opt = document.createElement('option');
+              opt.value = m.id;
+              opt.textContent = m.label;
+              historyMethodSelect.appendChild(opt);
+            }
+            historyMethodSelect.value = 'compare_all';
+          }
         }
       } catch {
-        // biarkan default
+        // pertahankan default
+      }
+    }
+
+    function renderHistoryCards(attempts) {
+      historyMethodList.innerHTML = '';
+      if (!Array.isArray(attempts) || attempts.length === 0) return;
+
+      for (const att of attempts) {
+        const div = document.createElement('div');
+        div.className = `method-item ${att.status === 'BERHASIL' ? 'ok' : 'fail'}`;
+        const txInfo = typeof att.transactions_count === 'number' ? ` | Item: ${att.transactions_count}` : '';
+        const errInfo = att.error ? ` | Pesan: ${String(att.error)}` : '';
+        div.innerHTML = `
+          <div>
+            <span class="badge">${att.status}</span>
+            <span class="badge">${att.http_method}</span>
+            <span class="badge">HTTP ${att.http_status}</span>
+            <span class="badge">${att.duration_ms} ms</span>
+            <strong>${att.short_name || att.id}</strong>${txInfo}
+          </div>
+          <div style="margin-top:4px; color:#333;">URL: ${att.url}${errInfo}</div>
+        `;
+        historyMethodList.appendChild(div);
+      }
+    }
+
+    async function runHistory(forceAll = false) {
+      const access_token = accessTokenInput.value.trim();
+      const app_version = document.getElementById('app-version-input').value.trim();
+      const merchant_id = document.getElementById('merchant-id-input').value.trim();
+      const limit = Number(document.getElementById('limit-input').value) || 20;
+      const date_from = document.getElementById('from-input').value.trim();
+      const date_to = document.getElementById('to-input').value.trim();
+      const endpoint = document.getElementById('endpoint-override-input').value.trim();
+      const method = forceAll ? 'compare_all' : historyMethodSelect.value;
+
+      if (!access_token) {
+        outBox.textContent = 'access_token wajib diisi.';
+        return;
+      }
+
+      historyBanner.classList.remove('show');
+      historyMethodList.innerHTML = '';
+      outBox.textContent = `Menjalankan cek history (${method})...`;
+
+      try {
+        const res = await fetch('/api/transactions/history', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            access_token,
+            app_version,
+            method,
+            merchant_id,
+            limit,
+            date_from,
+            date_to,
+            endpoint
+          })
+        });
+        const data = await res.json();
+        renderHistoryCards(data.attempts);
+
+        if (data.success) {
+          const okCount = data.summary ? data.summary.total_success : 1;
+          const totCount = data.summary ? data.summary.total_tested : 1;
+          historyBanner.innerHTML = `
+            <strong>METODE HISTORY BERHASIL:</strong> ${data.method_name || data.method_used}
+            (<code>${data.method_used}</code>) — ${okCount}/${totCount} metode berhasil | Jumlah item: <strong>${data.transactions_count}</strong>
+          `;
+          historyBanner.classList.add('show');
+        } else {
+          historyBanner.innerHTML = `<strong>BELUM ADA METODE HISTORY YANG BERHASIL.</strong> Periksa status HTTP/pesan tiap metode di bawah.`;
+          historyBanner.classList.add('show');
+        }
+
+        outBox.textContent = JSON.stringify(data, null, 2);
+      } catch (err) {
+        outBox.textContent = JSON.stringify({ success: false, error: err.message }, null, 2);
       }
     }
 
@@ -207,7 +342,7 @@
       const client_id = document.getElementById('client-id-input').value.trim();
       const app_version = document.getElementById('app-version-input').value.trim();
       const refresh_token = document.getElementById('refresh-token-input').value.trim();
-      const method = methodSelect.value;
+      const method = tokenMethodSelect.value;
 
       outBox.textContent = 'Mengambil access_token dengan metode tersimpan...';
       try {
@@ -226,41 +361,13 @@
       }
     });
 
-    document.getElementById('form-history').addEventListener('submit', async (e) => {
+    document.getElementById('form-history').addEventListener('submit', (e) => {
       e.preventDefault();
-      const access_token = accessTokenInput.value.trim();
-      const app_version = document.getElementById('app-version-input').value.trim();
-      const merchant_id = document.getElementById('merchant-id-input').value.trim();
-      const limit = Number(document.getElementById('limit-input').value) || 20;
-      const date_from = document.getElementById('from-input').value.trim();
-      const date_to = document.getElementById('to-input').value.trim();
-      const endpoint = document.getElementById('endpoint-override-input').value.trim();
+      runHistory(false);
+    });
 
-      if (!access_token) {
-        outBox.textContent = 'access_token wajib diisi.';
-        return;
-      }
-
-      outBox.textContent = 'Mengecek history transaksi dengan access_token...';
-      try {
-        const res = await fetch('/api/transactions/history', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({
-            access_token,
-            app_version,
-            merchant_id,
-            limit,
-            date_from,
-            date_to,
-            endpoint
-          })
-        });
-        const data = await res.json();
-        outBox.textContent = JSON.stringify(data, null, 2);
-      } catch (err) {
-        outBox.textContent = JSON.stringify({ success: false, error: err.message }, null, 2);
-      }
+    document.getElementById('btn-test-all-history').addEventListener('click', () => {
+      runHistory(true);
     });
 
     document.getElementById('btn-copy-at').addEventListener('click', () => {

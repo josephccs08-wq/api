@@ -8,7 +8,10 @@ const {
   TOKEN_METHOD_CATALOG,
   fetchAccessTokenOnly
 } = require('../lib/token');
-const { checkTransactionHistory } = require('../lib/history');
+const {
+  HISTORY_METHOD_CATALOG,
+  checkTransactionHistory
+} = require('../lib/history');
 
 const app = express();
 const publicDir = path.join(__dirname, '..', 'public');
@@ -34,10 +37,15 @@ app.get('/api/methods', (req, res) => {
     default_client_id: DEFAULT_CLIENT_ID,
     default_app_version: DEFAULT_APP_VERSION,
     default_endpoint: DEFAULT_ENDPOINT,
-    methods: [
+    token_methods: [
       ...TOKEN_METHOD_CATALOG,
       { id: 'auto_all', short_name: 'Auto (Stop di Sukses Pertama)', label: '4. [Otomatis] Jalankan Berurutan & Berhenti Saat Berhasil', url: 'ALL' },
-      { id: 'compare_all', short_name: 'Uji Semua Metode', label: '5. [Diagnostik] Uji Semua Metode Token', url: 'ALL' }
+      { id: 'compare_all', short_name: 'Uji Semua Metode Token', label: '5. [Diagnostik] Uji Semua Metode Token', url: 'ALL' }
+    ],
+    history_methods: [
+      ...HISTORY_METHOD_CATALOG,
+      { id: 'auto_all', short_name: 'Auto History (Stop di Sukses Pertama)', label: '8. [Otomatis] Cek Berurutan & Berhenti Saat Berhasil', http_method: 'MULTI', url: 'ALL' },
+      { id: 'compare_all', short_name: 'Uji Semua Metode History', label: '9. [Diagnostik] Uji Semua Metode History & Tampilkan Mana Yang Berhasil', http_method: 'MULTI', url: 'ALL' }
     ]
   });
 });
@@ -88,12 +96,19 @@ async function handleHistoryRequest(req, res) {
     const authHeader = req.headers.authorization || '';
     const bearerToken = authHeader.startsWith('Bearer ') ? authHeader.slice(7).trim() : '';
     const access_token = src.access_token || src.token || bearerToken;
+    const method = src.method || 'compare_all';
+    const stop_on_first_success =
+      typeof src.stop_on_first_success === 'boolean'
+        ? src.stop_on_first_success
+        : method === 'auto_all';
 
     const result = await checkTransactionHistory({
       access_token,
       app_version: src.app_version || DEFAULT_APP_VERSION,
+      method,
+      stop_on_first_success,
       endpoint_override: src.endpoint || src.url || '',
-      http_method: src.http_method || src.method || 'auto',
+      http_method: src.http_method || 'auto',
       payload_override: src.payload || null,
       merchant_id: src.merchant_id || '',
       limit: src.limit || 20,

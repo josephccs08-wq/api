@@ -1,7 +1,7 @@
 {
-  "name": "gobiz-token-and-history-v5",
-  "version": "5.0.0",
-  "description": "Menyimpan metode refresh token yang terbukti berhasil (gobiz_wrapped_data_goid_token) dan mengeksplorasi/mengambil riwayat transaksi menggunakan access_token",
+  "name": "gobiz-history-multi-method-v6",
+  "version": "6.0.0",
+  "description": "Menyimpan metode refresh token yang terbukti berhasil (gobiz_wrapped_data_goid_token) dan menyediakan banyak metode cek history transaksi berbasis access_token beserta deteksi metode yang berhasil",
   "main": "api/index.js",
   "scripts": {
     "start": "node api/index.js",
