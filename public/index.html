@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>GOBIZ TOKEN, HISTORY & QRIS NOMINAL (MULTI-METHOD)</title>
+  <title>GOBIZ WEB TESTER • PILIH METODE TOKEN, HISTORY & QRIS</title>
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; }
     body {
@@ -13,7 +13,7 @@
       padding: 16px;
     }
     .wrap {
-      max-width: 920px;
+      max-width: 940px;
       margin: 0 auto;
       display: grid;
       gap: 18px;
@@ -81,7 +81,7 @@
       font-size: 12px;
       white-space: pre-wrap;
       word-break: break-all;
-      max-height: 300px;
+      max-height: 340px;
       overflow: auto;
     }
     .qr-result {
@@ -108,25 +108,59 @@
 </head>
 <body>
   <div class="wrap">
-    <h1>GOBIZ REFRESH TOKEN • HISTORY TRANSAKSI • QRIS BERNOMINAL</h1>
+    <h1>GOBIZ WEB TESTER • PILIH METODE TOKEN, HISTORY &amp; QRIS</h1>
 
-    <!-- 1. Refresh Access Token dengan Refresh Token saja (Multi-Metode) -->
+    <!-- 1. Refresh Access Token dengan Pilihan Metode -->
     <section class="card">
-      <h2>1. Refresh Access Token (Multi-Metode • client_id: go-biz-web-new)</h2>
+      <h2>1. Test Refresh Access Token (Pilih Metode)</h2>
       <form id="form-refresh">
+        <label for="refresh-method-select">Pilih Metode Refresh Token</label>
+        <select id="refresh-method-select">
+          <option value="auto_all" selected>Otomatis (Coba Semua Metode Berurutan)</option>
+          <option value="json_goid_token_with_grant">JSON -&gt; /goid/token (grant_type + client_id + refresh_token)</option>
+          <option value="json_goid_token_minimal">JSON -&gt; /goid/token (client_id + refresh_token)</option>
+          <option value="json_goid_token_with_scope">JSON -&gt; /goid/token (dengan scope: offline_access)</option>
+          <option value="form_goid_token">Form URL-Encoded -&gt; /goid/token</option>
+          <option value="json_oauth_token">JSON -&gt; /oauth/token</option>
+          <option value="form_oauth_token">Form URL-Encoded -&gt; /oauth/token</option>
+          <option value="json_gobiz_web_goid_token">JSON -&gt; gobiz.co.id/goid/token</option>
+          <option value="form_gojek_accounts_oauth2">Form URL-Encoded -&gt; accounts.gojek.com/oauth2/token</option>
+        </select>
+
         <label for="refresh-token-input">Refresh Token</label>
         <input id="refresh-token-input" type="text" placeholder="Masukkan refresh_token..." required />
-        <button type="submit">Refresh Access Token</button>
+
+        <label for="refresh-cookie-input">Cookie Sesi (Opsional)</label>
+        <input id="refresh-cookie-input" type="text" placeholder="Opsional: tempel cookie sesi..." />
+
+        <button type="submit">Jalankan Test Refresh Token</button>
       </form>
-      <div id="out-refresh" class="out-box">Menunggu input refresh_token...</div>
+      <div id="out-refresh" class="out-box">Pilih metode lalu masukkan refresh_token untuk test...</div>
     </section>
 
-    <!-- 2. Baca History Transaksi menggunakan Access Token (Multi-Strategi) -->
+    <!-- 2. Baca History Transaksi dengan Pilihan Metode -->
     <section class="card">
-      <h2>2. History Transaksi (Multi-Strategi • portal.gofoodmerchant.co.id/id/transactions)</h2>
+      <h2>2. Test History Transaksi (Pilih Metode)</h2>
       <form id="form-history">
+        <label for="history-method-select">Pilih Metode Cek History</label>
+        <select id="history-method-select">
+          <option value="auto_all" selected>Otomatis (Coba Semua Metode Berurutan)</option>
+          <option value="portal_rsc_bearer_cookie">Portal GoFood RSC + Bearer + Cookie</option>
+          <option value="portal_html_json_bearer_cookie">Portal GoFood HTML/JSON + Bearer + Cookie</option>
+          <option value="portal_cookie_only_rsc">Portal GoFood RSC + Cookie Saja</option>
+          <option value="portal_api_v1_transactions">Portal API /api/v1/transactions (Bearer + X-GoBiz-Token)</option>
+          <option value="portal_api_transactions">Portal API /api/transactions (Bearer + X-GoBiz-Token)</option>
+          <option value="gobiz_gopay_merchant_transactions">GET GoBiz /gopay/merchant/v1/transactions</option>
+          <option value="gobiz_gopay_merchant_post_search">POST GoBiz /gopay/merchant/v1/transactions</option>
+          <option value="api_gobiz_transactions_root">GET api.gobiz.co.id/transactions</option>
+          <option value="api_gobiz_v1_transactions">GET api.gobiz.co.id/v1/transactions</option>
+          <option value="api_gobiz_v2_transactions">GET api.gobiz.co.id/v2/transactions</option>
+          <option value="api_gobiz_gofood_merchant_transactions">GET api.gobiz.co.id/gofood/merchant/v1/transactions</option>
+        </select>
+
         <label for="access-token-input">Access Token</label>
         <input id="access-token-input" type="text" placeholder="Masukkan access_token..." required />
+
         <label for="date-range-input">Date Range</label>
         <select id="date-range-input">
           <option value="this_week" selected>this_week</option>
@@ -135,16 +169,18 @@
           <option value="last_7_days">last_7_days</option>
           <option value="this_month">this_month</option>
         </select>
-        <label for="cookie-input">Cookie Tambahan (Opsional jika dibutuhkan sesi browser)</label>
-        <input id="cookie-input" type="text" placeholder="Opsional: tempel cookie sesi jika perlu..." />
-        <button class="yellow" type="submit">Cek History Transaksi</button>
+
+        <label for="cookie-input">Cookie Tambahan (Opsional)</label>
+        <input id="cookie-input" type="text" placeholder="Opsional: tempel cookie sesi..." />
+
+        <button class="yellow" type="submit">Jalankan Test History Transaksi</button>
       </form>
-      <div id="out-history" class="out-box">Menunggu input access_token...</div>
+      <div id="out-history" class="out-box">Pilih metode lalu masukkan access_token untuk test...</div>
     </section>
 
     <!-- 3. QRIS Manual ke Bernominal + Tampilkan QR -->
     <section class="card">
-      <h2>3. QRIS Manual ke Bernominal &amp; Tampilkan QR</h2>
+      <h2>3. Test QRIS Manual ke Bernominal &amp; Tampilkan QR</h2>
       <form id="form-qris">
         <label for="qris-manual-input">String QRIS Manual (Statis)</label>
         <textarea id="qris-manual-input" placeholder="Tempel string QRIS statis..." required></textarea>
@@ -162,7 +198,7 @@
         </div>
       </div>
 
-      <div id="out-qris" class="out-box">Menunggu string QRIS &amp; nominal...</div>
+      <div id="out-qris" class="out-box">Masukkan string QRIS statis &amp; nominal untuk test...</div>
     </section>
   </div>
 
@@ -173,12 +209,17 @@
     document.getElementById('form-refresh').addEventListener('submit', async (e) => {
       e.preventDefault();
       const out = document.getElementById('out-refresh');
-      out.textContent = 'Menjalankan berbagai metode refresh token...';
+      const method = document.getElementById('refresh-method-select').value;
+      out.textContent = `Menjalankan refresh token (${method})...`;
       try {
         const res = await fetch('/api/token/refresh', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ refresh_token: refreshInput.value.trim() })
+          body: JSON.stringify({
+            method,
+            refresh_token: refreshInput.value.trim(),
+            cookie: document.getElementById('refresh-cookie-input').value.trim()
+          })
         });
         const data = await res.json();
         if (data.access_token) {
@@ -193,12 +234,14 @@
     document.getElementById('form-history').addEventListener('submit', async (e) => {
       e.preventDefault();
       const out = document.getElementById('out-history');
-      out.textContent = 'Menjalankan berbagai metode cek history transaksi...';
+      const method = document.getElementById('history-method-select').value;
+      out.textContent = `Menjalankan cek history transaksi (${method})...`;
       try {
         const res = await fetch('/api/transactions/history', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({
+            method,
             access_token: accessInput.value.trim(),
             date_range: document.getElementById('date-range-input').value,
             cookie: document.getElementById('cookie-input').value.trim()

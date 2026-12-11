@@ -2,6 +2,8 @@ const path = require('path');
 const express = require('express');
 const {
   GOBIZ_CONFIG,
+  REFRESH_METHODS,
+  HISTORY_METHODS,
   refreshTokenMultiMethod,
   readTransactionHistoryMultiMethod
 } = require('../lib/gobiz');
@@ -24,14 +26,25 @@ app.use(express.json({ limit: '1mb' }));
 app.use(express.urlencoded({ extended: true }));
 app.use(express.static(publicDir));
 
-// 1. Refresh akses token (multi-metode: JSON, form-urlencoded, endpoint alternatif, client_id default go-biz-web-new)
+// Daftar metode yang tersedia
+app.get('/api/methods', (req, res) => {
+  res.json({
+    success: true,
+    refresh_methods: REFRESH_METHODS,
+    history_methods: HISTORY_METHODS
+  });
+});
+
+// 1. Refresh akses token (bisa pilih metode spesifik atau auto_all)
 app.post('/api/token/refresh', async (req, res) => {
   try {
     const body = req.body || {};
     const refresh_token = body.refresh_token || body.token;
     const client_id = body.client_id || GOBIZ_CONFIG.client_id;
+    const cookie = body.cookie || '';
+    const method = body.method || 'auto_all';
 
-    const result = await refreshTokenMultiMethod({ refresh_token, client_id });
+    const result = await refreshTokenMultiMethod({ refresh_token, client_id, cookie, method });
     res.status(result.success ? 200 : result.http_status || 400).json(result);
   } catch (err) {
     res.status(400).json({
@@ -41,7 +54,7 @@ app.post('/api/token/refresh', async (req, res) => {
   }
 });
 
-// 2. Baca history transaksi (multi-strategi: portal RSC, HTML/JSON, cookie, API v1/merchant)
+// 2. Baca history transaksi (bisa pilih metode spesifik atau auto_all)
 async function handleHistory(req, res) {
   try {
     const src = req.method === 'POST' ? (req.body || {}) : (req.query || {});
@@ -52,12 +65,14 @@ async function handleHistory(req, res) {
     const date_range = src.date_range || GOBIZ_CONFIG.default_date_range;
     const _rsc = src._rsc || GOBIZ_CONFIG.default_rsc;
     const cookie = src.cookie || '';
+    const method = src.method || 'auto_all';
 
     const result = await readTransactionHistoryMultiMethod({
       access_token,
       date_range,
       _rsc,
-      cookie
+      cookie,
+      method
     });
 
     res.status(result.success ? 200 : result.http_status || 502).json(result);
