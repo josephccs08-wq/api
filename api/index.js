@@ -5,7 +5,9 @@ const {
   DEFAULT_APP_VERSION,
   DEFAULT_ENDPOINT,
   SAVED_WINNING_METHOD,
+  OAUTH2_TOKEN_ENDPOINTS,
   TOKEN_METHOD_CATALOG,
+  fetchClientCredentialsToken,
   fetchAccessTokenOnly
 } = require('../lib/token');
 const {
@@ -40,7 +42,9 @@ function extractBearer(req, src) {
 app.get('/api/methods', (req, res) => {
   res.json({
     success: true,
-    saved_winning_method: SAVED_WINNING_METHOD,
+    required_auth_for_payment_api: 'go_auth_client_credentials(payment:transaction:write)',
+    oauth2_token_endpoints: OAUTH2_TOKEN_ENDPOINTS,
+    saved_dashboard_refresh_method: SAVED_WINNING_METHOD,
     default_client_id: DEFAULT_CLIENT_ID,
     default_app_version: DEFAULT_APP_VERSION,
     default_endpoint: DEFAULT_ENDPOINT,
@@ -52,6 +56,25 @@ app.get('/api/methods', (req, res) => {
     }
   });
 });
+
+async function handleOAuthClientCredentials(req, res) {
+  try {
+    const src = req.method === 'POST' ? (req.body || {}) : (req.query || {});
+    const result = await fetchClientCredentialsToken({
+      client_id: src.client_id,
+      client_secret: src.client_secret,
+      environment: src.environment || 'sandbox',
+      scope: src.scope || 'payment:transaction:write payment:transaction:read',
+      token_url: src.token_url || ''
+    });
+    res.status(result.success ? 200 : result.http_status || 400).json(result);
+  } catch (err) {
+    res.status(400).json({
+      success: false,
+      error: err.message
+    });
+  }
+}
 
 async function handleTokenRequest(req, res) {
   try {
@@ -139,6 +162,9 @@ async function handleCheckQris(req, res) {
     });
   }
 }
+
+app.post('/api/oauth/token', handleOAuthClientCredentials);
+app.get('/api/oauth/token', handleOAuthClientCredentials);
 
 app.post('/api/token', handleTokenRequest);
 app.get('/api/token', handleTokenRequest);

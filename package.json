@@ -1,7 +1,7 @@
 {
-  "name": "gobiz-qris-integration-v7",
-  "version": "7.0.0",
-  "description": "Menyimpan metode refresh token (gobiz_wrapped_data_goid_token) + membuat pembayaran QRIS (POST /integrations/payment/outlets/{outlet_id}/v2/transactions) & cek status transaksi QRIS (GET /integrations/payment/outlets/{outlet_id}/v1/transactions/{id})",
+  "name": "gobiz-qris-integration-v7-1",
+  "version": "7.1.0",
+  "description": "GoBiz Payment Integration v7.1: OAuth2 Client Credentials (payment:transaction:write) + Saved Refresh Token (gobiz_wrapped_data_goid_token) + QRIS Create v2 (32-char Idempotency-Key) & Status v1",
   "main": "api/index.js",
   "scripts": {
     "start": "node api/index.js",
