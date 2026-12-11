@@ -1,7 +1,7 @@
 {
-  "name": "gobiz-token-only-v4",
-  "version": "4.0.0",
-  "description": "Menampilkan riwayat metode (berhasil / gagal) secara jelas dan menguji semua metode untuk menemukan metode mana yang berhasil mengambil access_token",
+  "name": "gobiz-token-and-history-v5",
+  "version": "5.0.0",
+  "description": "Menyimpan metode refresh token yang terbukti berhasil (gobiz_wrapped_data_goid_token) dan mengeksplorasi/mengambil riwayat transaksi menggunakan access_token",
   "main": "api/index.js",
   "scripts": {
     "start": "node api/index.js",

@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>AMBIL ACCESS TOKEN V4 (DETEKSI METODE BERHASIL)</title>
+  <title>GOBIZ TOKEN (METODE TERSIMPAN) + CEK RIWAYAT TRANSAKSI</title>
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; }
     body {
@@ -13,7 +13,7 @@
       padding: 16px;
     }
     .wrap {
-      max-width: 960px;
+      max-width: 980px;
       margin: 0 auto;
       display: grid;
       gap: 16px;
@@ -31,6 +31,12 @@
       box-shadow: 5px 5px 0 #0a0a0a;
       padding: 12px 16px;
     }
+    h2 {
+      font-size: 14px;
+      margin-bottom: 12px;
+      padding-bottom: 6px;
+      border-bottom: 2px solid #0a0a0a;
+    }
     label {
       display: block;
       font-size: 12px;
@@ -47,8 +53,13 @@
       margin-bottom: 12px;
     }
     textarea {
-      min-height: 76px;
+      min-height: 74px;
       resize: vertical;
+    }
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 12px;
     }
     .row-btn {
       display: flex;
@@ -72,53 +83,15 @@
       transform: translate(2px, 2px);
       box-shadow: none;
     }
-    .banner-winner {
-      margin-top: 14px;
-      padding: 12px;
-      border: 2px solid #0a0a0a;
+    .saved-note {
       background: #d8ffea;
-      display: none;
-      font-size: 13px;
-    }
-    .banner-winner.show { display: block; }
-    .token-box {
-      margin-top: 12px;
-      padding: 12px;
-      border: 2px solid #0a0a0a;
-      background: #eefcf5;
-      display: none;
-    }
-    .token-box.show { display: block; }
-    .method-list {
-      margin-top: 14px;
-      display: grid;
-      gap: 8px;
-    }
-    .method-item {
       border: 2px solid #0a0a0a;
       padding: 10px 12px;
-      background: #fafafa;
       font-size: 12px;
+      margin-bottom: 12px;
     }
-    .method-item.ok {
-      background: #d8ffea;
-    }
-    .method-item.fail {
-      background: #ffe8e8;
-    }
-    .badge {
-      display: inline-block;
-      padding: 2px 6px;
-      border: 1.5px solid #0a0a0a;
-      font-weight: 800;
-      font-size: 11px;
-      margin-right: 6px;
-      background: #ffffff;
-    }
-    .method-item.ok .badge { background: #5ef2b5; }
-    .method-item.fail .badge { background: #ff9c9c; }
     .out-box {
-      margin-top: 14px;
+      margin-top: 12px;
       padding: 12px;
       border: 2px solid #0a0a0a;
       background: #111111;
@@ -133,50 +106,82 @@
 </head>
 <body>
   <div class="wrap">
-    <h1>AMBIL ACCESS TOKEN V4 • DETEKSI METODE MANA YANG BERHASIL</h1>
+    <h1>GOBIZ V5 • METODE TOKEN TERSIMPAN + CEK HISTORY TRANSAKSI</h1>
 
     <section class="card">
-      <form id="form-token">
-        <label for="client-id-input">Client ID</label>
-        <input id="client-id-input" type="text" value="go-biz-web-new" required />
+      <h2>1. Ambil Access Token (Metode Berhasil Tersimpan)</h2>
+      <div class="saved-note">
+        <strong>Metode Tersimpan:</strong> <code>gobiz_wrapped_data_goid_token</code> (POST <code>https://api.gobiz.co.id/goid/token</code> dengan payload <code>{ client_id, grant_type: "refresh_token", data: { refresh_token } }</code>).
+      </div>
 
-        <label for="app-version-input">App Version (Opsional)</label>
-        <input id="app-version-input" type="text" value="platform-v3.131.0-93e290ae" />
+      <form id="form-token">
+        <div class="grid-2">
+          <div>
+            <label for="client-id-input">Client ID</label>
+            <input id="client-id-input" type="text" value="go-biz-web-new" required />
+          </div>
+          <div>
+            <label for="app-version-input">App Version</label>
+            <input id="app-version-input" type="text" value="platform-v3.131.0-93e290ae" />
+          </div>
+        </div>
 
         <label for="refresh-token-input">Refresh Token</label>
         <textarea id="refresh-token-input" placeholder="Tempel refresh_token di sini..." required></textarea>
 
-        <label for="method-select">Pilih Metode</label>
+        <label for="method-select">Metode Token</label>
         <select id="method-select">
-          <option value="gobiz_wrapped_data_goid_token" selected>1. [Utama] POST /goid/token payload { client_id, grant_type: "refresh_token", data: { refresh_token } }</option>
+          <option value="gobiz_wrapped_data_goid_token" selected>1. [Tersimpan Berhasil] Wrapped data.refresh_token (/goid/token)</option>
         </select>
 
         <div class="row-btn">
-          <button type="submit">Jalankan Metode Terpilih</button>
-          <button id="btn-compare-all" class="yellow" type="button">Uji Semua Metode (Cari Yang Berhasil)</button>
+          <button type="submit">Ambil & Pakai Access Token</button>
+          <button id="btn-copy-at" class="yellow" type="button">Salin Access Token</button>
+        </div>
+      </form>
+    </section>
+
+    <section class="card">
+      <h2>2. Cek History Transaksi Menggunakan Access Token</h2>
+      <form id="form-history">
+        <label for="access-token-input">Access Token (Bearer)</label>
+        <textarea id="access-token-input" placeholder="Otomatis terisi setelah ambil token, atau tempel access_token di sini..." required></textarea>
+
+        <div class="grid-2">
+          <div>
+            <label for="merchant-id-input">Merchant ID (Opsional)</label>
+            <input id="merchant-id-input" type="text" placeholder="Contoh: G123456789" />
+          </div>
+          <div>
+            <label for="limit-input">Limit</label>
+            <input id="limit-input" type="number" value="20" min="1" max="100" />
+          </div>
+          <div>
+            <label for="from-input">Dari Tanggal (Opsional)</label>
+            <input id="from-input" type="text" placeholder="YYYY-MM-DD" />
+          </div>
+          <div>
+            <label for="to-input">Sampai Tanggal (Opsional)</label>
+            <input id="to-input" type="text" placeholder="YYYY-MM-DD" />
+          </div>
+        </div>
+
+        <label for="endpoint-override-input">Endpoint Spesifik (Opsional — Kosongkan untuk Probe Otomatis)</label>
+        <input id="endpoint-override-input" type="text" placeholder="Contoh: https://api.gobiz.co.id/api/v1/transactions/search" />
+
+        <div class="row-btn">
+          <button type="submit" class="blue">Cek History Transaksi</button>
         </div>
       </form>
 
-      <div id="winner-banner" class="banner-winner"></div>
-
-      <div id="token-box" class="token-box">
-        <label for="access-token-result">Access Token Berhasil Didapat</label>
-        <textarea id="access-token-result" readonly></textarea>
-        <button id="btn-copy" type="button">Salin Access Token</button>
-      </div>
-
-      <div id="method-list" class="method-list"></div>
-      <div id="out-box" class="out-box">Klik "Jalankan Metode Terpilih" atau "Uji Semua Metode (Cari Yang Berhasil)" untuk melihat status tiap metode.</div>
+      <div id="out-box" class="out-box">Siap. Langkah 1 untuk dapat access_token, lalu Langkah 2 untuk mengecek history transaksi.</div>
     </section>
   </div>
 
   <script>
     const methodSelect = document.getElementById('method-select');
+    const accessTokenInput = document.getElementById('access-token-input');
     const outBox = document.getElementById('out-box');
-    const tokenBox = document.getElementById('token-box');
-    const tokenResult = document.getElementById('access-token-result');
-    const winnerBanner = document.getElementById('winner-banner');
-    const methodList = document.getElementById('method-list');
 
     async function loadMethods() {
       try {
@@ -190,100 +195,76 @@
             opt.textContent = m.label;
             methodSelect.appendChild(opt);
           }
-          methodSelect.value = 'gobiz_wrapped_data_goid_token';
+          methodSelect.value = data.saved_winning_method || 'gobiz_wrapped_data_goid_token';
         }
       } catch {
-        // pertahankan opsi default
+        // biarkan default
       }
     }
 
-    function renderMethodCards(attempts) {
-      methodList.innerHTML = '';
-      if (!Array.isArray(attempts) || attempts.length === 0) return;
-
-      for (const att of attempts) {
-        const div = document.createElement('div');
-        div.className = `method-item ${att.got_access_token ? 'ok' : 'fail'}`;
-        const errText = att.error ? ` | Pesan: ${String(att.error)}` : '';
-        div.innerHTML = `
-          <div>
-            <span class="badge">${att.status}</span>
-            <span class="badge">HTTP ${att.http_status}</span>
-            <span class="badge">${att.duration_ms} ms</span>
-            <strong>${att.short_name || att.id}</strong>
-          </div>
-          <div style="margin-top:4px; color:#333;">URL: ${att.url}${errText}</div>
-        `;
-        methodList.appendChild(div);
-      }
-    }
-
-    async function runRequest(forceCompareAll = false) {
+    document.getElementById('form-token').addEventListener('submit', async (e) => {
+      e.preventDefault();
       const client_id = document.getElementById('client-id-input').value.trim();
       const app_version = document.getElementById('app-version-input').value.trim();
       const refresh_token = document.getElementById('refresh-token-input').value.trim();
-      const method = forceCompareAll ? 'compare_all' : methodSelect.value;
+      const method = methodSelect.value;
 
-      if (!refresh_token) {
-        outBox.textContent = 'refresh_token wajib diisi.';
-        return;
-      }
-
-      tokenBox.classList.remove('show');
-      winnerBanner.classList.remove('show');
-      tokenResult.value = '';
-      methodList.innerHTML = '';
-      outBox.textContent = `Menjalankan pengujian (${method})...`;
-
+      outBox.textContent = 'Mengambil access_token dengan metode tersimpan...';
       try {
         const res = await fetch('/api/token', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({
-            client_id,
-            app_version,
-            refresh_token,
-            method,
-            stop_on_first_success: !forceCompareAll && method === 'auto_all'
-          })
+          body: JSON.stringify({ client_id, app_version, refresh_token, method })
         });
         const data = await res.json();
-
-        renderMethodCards(data.attempts);
-
         if (data.success && data.access_token) {
-          tokenResult.value = data.access_token;
-          tokenBox.classList.add('show');
-          const okCount = data.summary ? data.summary.total_success : 1;
-          const totCount = data.summary ? data.summary.total_tested : 1;
-          winnerBanner.innerHTML = `
-            <strong>METODE BERHASIL:</strong> ${data.method_name || data.method_used}
-            (<code>${data.method_used}</code>) — Endpoint: <code>${data.endpoint_used}</code>
-            (Ringkasan: ${okCount}/${totCount} metode berhasil)
-          `;
-          winnerBanner.classList.add('show');
-        } else {
-          winnerBanner.innerHTML = `<strong>BELUM ADA METODE YANG MENGHASILKAN ACCESS TOKEN.</strong> Periksa daftar status di bawah untuk melihat respons tiap metode.`;
-          winnerBanner.classList.add('show');
+          accessTokenInput.value = data.access_token;
         }
-
         outBox.textContent = JSON.stringify(data, null, 2);
       } catch (err) {
         outBox.textContent = JSON.stringify({ success: false, error: err.message }, null, 2);
       }
-    }
+    });
 
-    document.getElementById('form-token').addEventListener('submit', (e) => {
+    document.getElementById('form-history').addEventListener('submit', async (e) => {
       e.preventDefault();
-      runRequest(false);
+      const access_token = accessTokenInput.value.trim();
+      const app_version = document.getElementById('app-version-input').value.trim();
+      const merchant_id = document.getElementById('merchant-id-input').value.trim();
+      const limit = Number(document.getElementById('limit-input').value) || 20;
+      const date_from = document.getElementById('from-input').value.trim();
+      const date_to = document.getElementById('to-input').value.trim();
+      const endpoint = document.getElementById('endpoint-override-input').value.trim();
+
+      if (!access_token) {
+        outBox.textContent = 'access_token wajib diisi.';
+        return;
+      }
+
+      outBox.textContent = 'Mengecek history transaksi dengan access_token...';
+      try {
+        const res = await fetch('/api/transactions/history', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            access_token,
+            app_version,
+            merchant_id,
+            limit,
+            date_from,
+            date_to,
+            endpoint
+          })
+        });
+        const data = await res.json();
+        outBox.textContent = JSON.stringify(data, null, 2);
+      } catch (err) {
+        outBox.textContent = JSON.stringify({ success: false, error: err.message }, null, 2);
+      }
     });
 
-    document.getElementById('btn-compare-all').addEventListener('click', () => {
-      runRequest(true);
-    });
-
-    document.getElementById('btn-copy').addEventListener('click', () => {
-      if (tokenResult.value) navigator.clipboard.writeText(tokenResult.value);
+    document.getElementById('btn-copy-at').addEventListener('click', () => {
+      if (accessTokenInput.value) navigator.clipboard.writeText(accessTokenInput.value);
     });
 
     loadMethods();
