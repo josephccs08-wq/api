@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>GOBIZ TOKEN, HISTORY & QRIS NOMINAL</title>
+  <title>GOBIZ TOKEN, HISTORY & QRIS NOMINAL (MULTI-METHOD)</title>
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; }
     body {
@@ -81,7 +81,7 @@
       font-size: 12px;
       white-space: pre-wrap;
       word-break: break-all;
-      max-height: 260px;
+      max-height: 300px;
       overflow: auto;
     }
     .qr-result {
@@ -110,9 +110,9 @@
   <div class="wrap">
     <h1>GOBIZ REFRESH TOKEN • HISTORY TRANSAKSI • QRIS BERNOMINAL</h1>
 
-    <!-- 1. Refresh Access Token dengan Refresh Token saja -->
+    <!-- 1. Refresh Access Token dengan Refresh Token saja (Multi-Metode) -->
     <section class="card">
-      <h2>1. Refresh Access Token (client_id: go-biz-web-new)</h2>
+      <h2>1. Refresh Access Token (Multi-Metode • client_id: go-biz-web-new)</h2>
       <form id="form-refresh">
         <label for="refresh-token-input">Refresh Token</label>
         <input id="refresh-token-input" type="text" placeholder="Masukkan refresh_token..." required />
@@ -121,9 +121,9 @@
       <div id="out-refresh" class="out-box">Menunggu input refresh_token...</div>
     </section>
 
-    <!-- 2. Baca History Transaksi menggunakan Access Token -->
+    <!-- 2. Baca History Transaksi menggunakan Access Token (Multi-Strategi) -->
     <section class="card">
-      <h2>2. History Transaksi (https://portal.gofoodmerchant.co.id/id/transactions)</h2>
+      <h2>2. History Transaksi (Multi-Strategi • portal.gofoodmerchant.co.id/id/transactions)</h2>
       <form id="form-history">
         <label for="access-token-input">Access Token</label>
         <input id="access-token-input" type="text" placeholder="Masukkan access_token..." required />
@@ -135,6 +135,8 @@
           <option value="last_7_days">last_7_days</option>
           <option value="this_month">this_month</option>
         </select>
+        <label for="cookie-input">Cookie Tambahan (Opsional jika dibutuhkan sesi browser)</label>
+        <input id="cookie-input" type="text" placeholder="Opsional: tempel cookie sesi jika perlu..." />
         <button class="yellow" type="submit">Cek History Transaksi</button>
       </form>
       <div id="out-history" class="out-box">Menunggu input access_token...</div>
@@ -168,11 +170,10 @@
     const refreshInput = document.getElementById('refresh-token-input');
     const accessInput = document.getElementById('access-token-input');
 
-    // Simpan otomatis di memori sesi browser jika user baru me-refresh token
     document.getElementById('form-refresh').addEventListener('submit', async (e) => {
       e.preventDefault();
       const out = document.getElementById('out-refresh');
-      out.textContent = 'Memproses refresh token...';
+      out.textContent = 'Menjalankan berbagai metode refresh token...';
       try {
         const res = await fetch('/api/token/refresh', {
           method: 'POST',
@@ -192,14 +193,15 @@
     document.getElementById('form-history').addEventListener('submit', async (e) => {
       e.preventDefault();
       const out = document.getElementById('out-history');
-      out.textContent = 'Mengambil history transaksi...';
+      out.textContent = 'Menjalankan berbagai metode cek history transaksi...';
       try {
         const res = await fetch('/api/transactions/history', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({
             access_token: accessInput.value.trim(),
-            date_range: document.getElementById('date-range-input').value
+            date_range: document.getElementById('date-range-input').value,
+            cookie: document.getElementById('cookie-input').value.trim()
           })
         });
         const data = await res.json();

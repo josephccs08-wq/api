@@ -1,7 +1,7 @@
 {
-  "name": "gobiz-qris-simple",
-  "version": "1.6.0",
-  "description": "Refresh Token GoBiz, History Transaksi Portal GoFood Merchant, dan Konversi QRIS Bernominal + Tampilan QR",
+  "name": "gobiz-qris-multi",
+  "version": "1.7.0",
+  "description": "Multi-method GoBiz Refresh Token, Multi-strategy History Transaksi Portal GoFood Merchant, dan Konversi QRIS Bernominal + QR",
   "main": "api/index.js",
   "scripts": {
     "start": "node api/index.js",

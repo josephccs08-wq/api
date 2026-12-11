@@ -1,6 +1,10 @@
 const path = require('path');
 const express = require('express');
-const { GOBIZ_CONFIG, refreshTokenOnly, readTransactionHistory } = require('../lib/gobiz');
+const {
+  GOBIZ_CONFIG,
+  refreshTokenMultiMethod,
+  readTransactionHistoryMultiMethod
+} = require('../lib/gobiz');
 const { makeDynamicQris } = require('../lib/qris');
 
 const app = express();
@@ -20,14 +24,14 @@ app.use(express.json({ limit: '1mb' }));
 app.use(express.urlencoded({ extended: true }));
 app.use(express.static(publicDir));
 
-// 1. Refresh akses token hanya dengan refresh_token (client_id default: go-biz-web-new)
+// 1. Refresh akses token (multi-metode: JSON, form-urlencoded, endpoint alternatif, client_id default go-biz-web-new)
 app.post('/api/token/refresh', async (req, res) => {
   try {
     const body = req.body || {};
     const refresh_token = body.refresh_token || body.token;
     const client_id = body.client_id || GOBIZ_CONFIG.client_id;
 
-    const result = await refreshTokenOnly({ refresh_token, client_id });
+    const result = await refreshTokenMultiMethod({ refresh_token, client_id });
     res.status(result.success ? 200 : result.http_status || 400).json(result);
   } catch (err) {
     res.status(400).json({
@@ -37,7 +41,7 @@ app.post('/api/token/refresh', async (req, res) => {
   }
 });
 
-// 2. Baca history transaksi menggunakan access_token dari https://portal.gofoodmerchant.co.id/id/transactions
+// 2. Baca history transaksi (multi-strategi: portal RSC, HTML/JSON, cookie, API v1/merchant)
 async function handleHistory(req, res) {
   try {
     const src = req.method === 'POST' ? (req.body || {}) : (req.query || {});
@@ -49,7 +53,7 @@ async function handleHistory(req, res) {
     const _rsc = src._rsc || GOBIZ_CONFIG.default_rsc;
     const cookie = src.cookie || '';
 
-    const result = await readTransactionHistory({
+    const result = await readTransactionHistoryMultiMethod({
       access_token,
       date_range,
       _rsc,
