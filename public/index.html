@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>AMBIL ACCESS TOKEN (REFRESH TOKEN + CLIENT ID)</title>
+  <title>AMBIL ACCESS TOKEN V3 (POLA DATA.REFRESH_TOKEN)</title>
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; }
     body {
@@ -47,7 +47,7 @@
       margin-bottom: 12px;
     }
     textarea {
-      min-height: 76px;
+      min-height: 78px;
       resize: vertical;
     }
     .row-btn {
@@ -95,24 +95,27 @@
 </head>
 <body>
   <div class="wrap">
-    <h1>AMBIL ACCESS TOKEN • HANYA REFRESH TOKEN + CLIENT ID</h1>
+    <h1>AMBIL ACCESS TOKEN V3 • POLA DATA.REFRESH_TOKEN + CLIENT ID</h1>
 
     <section class="card">
       <form id="form-token">
         <label for="client-id-input">Client ID</label>
         <input id="client-id-input" type="text" value="go-biz-web-new" required />
 
+        <label for="app-version-input">App Version (Opsional)</label>
+        <input id="app-version-input" type="text" value="platform-v3.131.0-93e290ae" />
+
         <label for="refresh-token-input">Refresh Token</label>
         <textarea id="refresh-token-input" placeholder="Tempel refresh_token di sini..." required></textarea>
 
         <label for="method-select">Pilih Metode</label>
         <select id="method-select">
-          <option value="auto_all" selected>Otomatis (Jalankan Semua Metode Berurutan)</option>
+          <option value="gobiz_wrapped_data_goid_token" selected>1. [Utama] POST /goid/token payload { client_id, grant_type: "refresh_token", data: { refresh_token } }</option>
         </select>
 
         <div class="row-btn">
           <button type="submit">Ambil Access Token</button>
-          <button id="btn-run-all" class="yellow" type="button">Paksa Coba Semua Metode</button>
+          <button id="btn-run-all" class="yellow" type="button">Coba Semua Variasi</button>
         </div>
       </form>
 
@@ -122,7 +125,7 @@
         <button id="btn-copy" type="button">Salin Access Token</button>
       </div>
 
-      <div id="out-box" class="out-box">Masukkan refresh_token dan client_id, lalu klik "Ambil Access Token".</div>
+      <div id="out-box" class="out-box">Siap. Default menggunakan pola POST https://api.gobiz.co.id/goid/token dengan payload terbungkus data.refresh_token.</div>
     </section>
   </div>
 
@@ -144,14 +147,16 @@
             opt.textContent = m.label;
             methodSelect.appendChild(opt);
           }
+          methodSelect.value = 'gobiz_wrapped_data_goid_token';
         }
       } catch {
-        // biarkan opsi default
+        // pertahankan opsi default
       }
     }
 
     async function runRequest(forceAll = false) {
       const client_id = document.getElementById('client-id-input').value.trim();
+      const app_version = document.getElementById('app-version-input').value.trim();
       const refresh_token = document.getElementById('refresh-token-input').value.trim();
       const method = forceAll ? 'auto_all' : methodSelect.value;
 
@@ -162,13 +167,13 @@
 
       tokenBox.classList.remove('show');
       tokenResult.value = '';
-      outBox.textContent = `Mengirim request (${method}) dengan client_id="${client_id}"...`;
+      outBox.textContent = `Mengirim request (${method})...`;
 
       try {
         const res = await fetch('/api/token', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ client_id, refresh_token, method })
+          body: JSON.stringify({ client_id, app_version, refresh_token, method })
         });
         const data = await res.json();
         if (data.success && data.access_token) {

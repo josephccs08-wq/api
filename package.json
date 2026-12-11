@@ -1,7 +1,7 @@
 {
-  "name": "gobiz-token-only-tester",
-  "version": "2.0.0",
-  "description": "Eksplorasi menyeluruh refresh access_token GoBiz / GoFood / Gojek menggunakan hanya refresh_token dan client_id",
+  "name": "gobiz-token-only-v3",
+  "version": "3.0.0",
+  "description": "Meniru pola request /goid/token yang berhasil (payload terbungkus data.refresh_token + header GoBizWeb) hanya dengan refresh_token dan client_id",
   "main": "api/index.js",
   "scripts": {
     "start": "node api/index.js",

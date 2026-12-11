@@ -2,6 +2,8 @@ const path = require('path');
 const express = require('express');
 const {
   DEFAULT_CLIENT_ID,
+  DEFAULT_APP_VERSION,
+  DEFAULT_ENDPOINT,
   TOKEN_METHOD_CATALOG,
   fetchAccessTokenOnly
 } = require('../lib/token');
@@ -27,23 +29,38 @@ app.get('/api/methods', (req, res) => {
   res.json({
     success: true,
     default_client_id: DEFAULT_CLIENT_ID,
+    default_app_version: DEFAULT_APP_VERSION,
+    default_endpoint: DEFAULT_ENDPOINT,
     methods: [
-      { id: 'auto_all', label: 'Otomatis (Jalankan Semua Metode Berurutan Sampai Dapat Access Token)', url: 'ALL' },
-      ...TOKEN_METHOD_CATALOG
+      ...TOKEN_METHOD_CATALOG,
+      { id: 'auto_all', label: '6. [Otomatis] Coba Semua Variasi Berurutan Sampai Dapat Access Token', url: 'ALL' }
     ]
   });
 });
 
-async function handleGetToken(req, res) {
+async function handleTokenRequest(req, res) {
   try {
     const src = req.method === 'POST' ? (req.body || {}) : (req.query || {});
-    const refresh_token = src.refresh_token || src.token;
-    const client_id = src.client_id || DEFAULT_CLIENT_ID;
-    const method = src.method || 'auto_all';
+    const nestedData = src.payload && typeof src.payload === 'object' ? src.payload : src;
+    const refresh_token =
+      src.refresh_token ||
+      nestedData.refresh_token ||
+      (nestedData.data && nestedData.data.refresh_token) ||
+      src.token;
+    const client_id =
+      src.client_id ||
+      nestedData.client_id ||
+      DEFAULT_CLIENT_ID;
+    const app_version =
+      src.app_version ||
+      nestedData.app_version ||
+      DEFAULT_APP_VERSION;
+    const method = src.method || 'gobiz_wrapped_data_goid_token';
 
     const result = await fetchAccessTokenOnly({
       refresh_token,
       client_id,
+      app_version,
       method
     });
 
@@ -56,9 +73,10 @@ async function handleGetToken(req, res) {
   }
 }
 
-app.post('/api/token', handleGetToken);
-app.get('/api/token', handleGetToken);
-app.post('/api/token/refresh', handleGetToken);
+app.post('/api/token', handleTokenRequest);
+app.get('/api/token', handleTokenRequest);
+app.post('/api/token/refresh', handleTokenRequest);
+app.post('/api/gobiz', handleTokenRequest);
 
 app.get('*', (req, res) => {
   res.sendFile(path.join(publicDir, 'index.html'));
