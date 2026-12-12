@@ -6,7 +6,7 @@ REST API Node.js/Express untuk tiga kebutuhan: refresh access token, mengambil r
 - Tidak ada halaman login, pendaftaran, nomor HP, atau OTP.
 - Refresh token: cukup kirim `refresh_token` untuk memperoleh access token baru.
 - History: cukup kirim `access_token` dan `limit` (default 20, maksimum 100). Data diminta dengan urutan waktu terbaru.
-- QRIS: cukup kirim `qr_string`; API mengembalikan PNG sebagai `data:image/png;base64,...`. Fitur ini hanya merender string menjadi QR, bukan membuat nominal dinamis atau mengecek pembayaran.
+- QRIS: kirim `qr_string` dan `amount` (nominal rupiah). API membentuk payload QRIS dinamis, menghitung ulang CRC16, lalu mengembalikan PNG sebagai `data:image/png;base64,...`. API tidak mengecek status pembayaran.
 - Dashboard modern responsif, tester interaktif, dokumentasi endpoint, dan OpenAPI JSON.
 
 ## Konfigurasi default
@@ -48,7 +48,7 @@ Alternatif access token: header `Authorization: Bearer YOUR_ACCESS_TOKEN`.
 
 ### `POST /api/qris/generate`
 ```json
-{ "qr_string": "000201010211..." }
+{ "qr_string": "000201010211...", "amount": 25000 }
 ```
 
 ### `GET /api/health`

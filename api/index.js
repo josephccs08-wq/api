@@ -33,7 +33,7 @@ app.get('/api/health', (_req, res) => res.json({
   endpoints: {
     token: { method: 'POST', path: '/api/token', required: ['refresh_token'] },
     history: { method: 'POST', path: '/api/transactions/history', required: ['access_token'], optional: ['limit'] },
-    qris: { method: 'POST', path: '/api/qris/generate', required: ['qr_string'] }
+    qris: { method: 'POST', path: '/api/qris/generate', required: ['qr_string', 'amount'] }
   }
 }));
 
@@ -68,7 +68,7 @@ async function handleHistory(req, res) {
 async function handleQris(req, res) {
   try {
     const src = input(req);
-    const result = await generateDynamicQris({ qr_string: src.qr_string || src.qr || src.qris });
+    const result = await generateDynamicQris({ qr_string: src.qr_string || src.qr || src.qris, amount: src.amount });
     res.status(200).json(result);
   } catch (err) { res.status(400).json({ success: false, error: err.message }); }
 }

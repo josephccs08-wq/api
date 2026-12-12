@@ -5,11 +5,128 @@
     "version": "10.0.0",
     "description": "API sederhana untuk refresh access token, membaca transaksi terbaru, dan merender string QRIS menjadi gambar QR. Tidak menyediakan alur login/OTP."
   },
-  "servers": [{ "url": "https://your-domain.vercel.app", "description": "Ganti dengan domain deployment" }],
+  "servers": [
+    {
+      "url": "https://your-domain.vercel.app",
+      "description": "Ganti dengan domain deployment"
+    }
+  ],
   "paths": {
-    "/api/health": { "get": { "summary": "Health check", "responses": { "200": { "description": "Service status" } } } },
-    "/api/token": { "post": { "summary": "Refresh access token", "requestBody": { "required": true, "content": { "application/json": { "schema": { "type": "object", "required": ["refresh_token"], "properties": { "refresh_token": { "type": "string" } } } } } }, "responses": { "200": { "description": "Token response" }, "400": { "description": "Invalid input" } } } },
-    "/api/transactions/history": { "post": { "summary": "Get latest transactions", "requestBody": { "required": true, "content": { "application/json": { "schema": { "type": "object", "required": ["access_token"], "properties": { "access_token": { "type": "string" }, "limit": { "type": "integer", "minimum": 1, "maximum": 100, "default": 20 } } } } } }, "responses": { "200": { "description": "Transaction history" }, "400": { "description": "Invalid input" } } } },
-    "/api/qris/generate": { "post": { "summary": "Render QRIS string to PNG data URL", "requestBody": { "required": true, "content": { "application/json": { "schema": { "type": "object", "required": ["qr_string"], "properties": { "qr_string": { "type": "string", "maxLength": 4096 } } } } } }, "responses": { "200": { "description": "QR image data URL" }, "400": { "description": "Invalid input" } } } }
+    "/api/health": {
+      "get": {
+        "summary": "Health check",
+        "responses": {
+          "200": {
+            "description": "Service status"
+          }
+        }
+      }
+    },
+    "/api/token": {
+      "post": {
+        "summary": "Refresh access token",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "refresh_token"
+                ],
+                "properties": {
+                  "refresh_token": {
+                    "type": "string"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Token response"
+          },
+          "400": {
+            "description": "Invalid input"
+          }
+        }
+      }
+    },
+    "/api/transactions/history": {
+      "post": {
+        "summary": "Get latest transactions",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "access_token"
+                ],
+                "properties": {
+                  "access_token": {
+                    "type": "string"
+                  },
+                  "limit": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 100,
+                    "default": 20
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Transaction history"
+          },
+          "400": {
+            "description": "Invalid input"
+          }
+        }
+      }
+    },
+    "/api/qris/generate": {
+      "post": {
+        "summary": "Generate dynamic QRIS using payload and amount",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "qr_string",
+                  "amount"
+                ],
+                "properties": {
+                  "qr_string": {
+                    "type": "string",
+                    "maxLength": 4096
+                  },
+                  "amount": {
+                    "type": "number",
+                    "minimum": 1,
+                    "description": "Nominal pembayaran dalam rupiah."
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Dynamic QRIS payload and PNG data URL"
+          },
+          "400": {
+            "description": "Invalid input"
+          }
+        }
+      }
+    }
   }
 }
