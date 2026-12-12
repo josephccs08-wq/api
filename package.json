@@ -1,7 +1,7 @@
 {
-  "name": "gobiz-history-transaksi-v8",
-  "version": "8.1.0",
-  "description": "Menyimpan metode refresh token (gobiz_wrapped_data_goid_token) dan mengecek history transaksi GoBiz menggunakan access_token (POST https://api.gobiz.co.id/journals/search) dengan format amount 200000 -> 2.000,00 (hapus 2 nol dari belakang lalu format rupiah).",
+  "name": "gobiz-history-qris-v9",
+  "version": "9.0.0",
+  "description": "Cek history transaksi GoBiz cukup dengan token dan pilihan rentang waktu (7 hari, 1 bulan, dll.), format amount hapus 2 nol belakang (2.000,00), generator QRIS dinamis dari string QR + nominal (CRC16 CCITT), dan dokumentasi REST API.",
   "main": "api/index.js",
   "scripts": {
     "start": "node api/index.js",
