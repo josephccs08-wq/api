@@ -10,7 +10,7 @@ const {
 } = require('../lib/token');
 const {
   HISTORY_ENDPOINT,
-  formatAmountCommaFromBack,
+  formatAmountDropTwoZeros,
   fetchTransactionHistory
 } = require('../lib/history');
 

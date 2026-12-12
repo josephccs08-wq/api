@@ -242,12 +242,15 @@
     const txTbody = document.getElementById('tx-tbody');
     const outBox = document.getElementById('out-box');
 
-    function formatCommaFromBack(val) {
+    function formatAmountDropTwoZeros(val) {
       const digits = String(val ?? 0).replace(/[^0-9-]/g, '');
-      if (!digits || digits === '-') return '0';
-      const sign = digits.startsWith('-') ? '-' : '';
-      const abs = digits.replace(/^-/, '');
-      return sign + abs.replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+      if (!digits || digits === '-') return '0,00';
+      const isNegative = digits.startsWith('-');
+      const absDigits = digits.replace(/^-/, '');
+      const trimmed = absDigits.length > 2 ? absDigits.slice(0, -2) : '0';
+      const normalizedInt = trimmed.replace(/^0+(?=\d)/, '') || '0';
+      const withDots = normalizedInt.replace(/\B(?=(\d{3})+(?!\d))/g, '.');
+      return `${isNegative ? '-' : ''}${withDots},00`;
     }
 
     function renderRows(list) {
@@ -257,7 +260,7 @@
       }
       const startFrom = Number(fromInput.value) || 0;
       txTbody.innerHTML = list.map((tx, idx) => {
-        const amt = tx.amount || formatCommaFromBack(tx.amount_raw);
+        const amt = tx.amount || formatAmountDropTwoZeros(tx.amount_raw);
         const issuer = tx.qris_provider_aspi_issuer || tx.transaction_source || tx.payment_type || '-';
         return `
           <tr>
