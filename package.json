@@ -1,7 +1,7 @@
 {
-  "name": "gobiz-history-qris-v9",
-  "version": "9.1.0",
-  "description": "Ambil access_token baru dari refresh_token, cek history transaksi GoBiz cukup dengan token dan pilihan rentang waktu (7 hari, 1 bulan, hari ini, kustom), format amount hapus 2 nol belakang (2.000,00), generate QRIS bernominal dari string QR, dan dokumentasi REST API lengkap.",
+  "name": "gobiz-history-qris-v9-3",
+  "version": "9.3.0",
+  "description": "Login nomor telepon + OTP GoBiz, refresh access_token, cek history transaksi, generate QRIS bernominal + multi-fallback upload QR ke URL, dan dokumentasi REST API lengkap.",
   "main": "api/index.js",
   "scripts": {
     "start": "node api/index.js",
@@ -11,7 +11,8 @@
     "node": ">=18.0.0"
   },
   "dependencies": {
-    "express": "^4.21.2"
+    "express": "^4.21.2",
+    "qrcode": "^1.5.4"
   },
   "license": "MIT"
 }
