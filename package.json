@@ -1,7 +1,7 @@
 {
-  "name": "gobiz-qris-integration-v7-1",
-  "version": "7.1.0",
-  "description": "GoBiz Payment Integration v7.1: OAuth2 Client Credentials (payment:transaction:write) + Saved Refresh Token (gobiz_wrapped_data_goid_token) + QRIS Create v2 (32-char Idempotency-Key) & Status v1",
+  "name": "gobiz-history-transaksi-v8",
+  "version": "8.0.0",
+  "description": "Menyimpan metode refresh token (gobiz_wrapped_data_goid_token) dan mengecek history transaksi GoBiz menggunakan access_token (POST https://api.gobiz.co.id/journals/search) dengan format amount koma dari belakang.",
   "main": "api/index.js",
   "scripts": {
     "start": "node api/index.js",

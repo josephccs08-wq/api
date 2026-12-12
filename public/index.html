@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>GOBIZ V7.1 • OAUTH2 CLIENT CREDENTIALS + QRIS V2 & STATUS V1</title>
+  <title>GOBIZ V8 • HISTORY TRANSAKSI (ACCESS TOKEN)</title>
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; }
     body {
@@ -13,7 +13,7 @@
       padding: 16px;
     }
     .wrap {
-      max-width: 1040px;
+      max-width: 1060px;
       margin: 0 auto;
       display: grid;
       gap: 16px;
@@ -25,7 +25,7 @@
       padding: 16px;
     }
     h1 {
-      font-size: 16px;
+      font-size: 17px;
       background: #ffe600;
       border: 3px solid #0a0a0a;
       box-shadow: 5px 5px 0 #0a0a0a;
@@ -61,6 +61,11 @@
       grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
       gap: 12px;
     }
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 12px;
+    }
     .row-btn {
       display: flex;
       flex-wrap: wrap;
@@ -83,24 +88,37 @@
       transform: translate(2px, 2px);
       box-shadow: none;
     }
-    .note-box {
-      background: #fff3c4;
+    .saved-note {
+      background: #d8ffea;
       border: 2px solid #0a0a0a;
       padding: 10px 12px;
       font-size: 12px;
       margin-bottom: 12px;
-      line-height: 1.45;
     }
-    .note-box.green { background: #d8ffea; }
-    .qris-panel {
-      display: none;
+    .table-wrap {
       margin-top: 12px;
-      padding: 12px;
+      overflow-x: auto;
       border: 2px solid #0a0a0a;
-      background: #eefcf5;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
       font-size: 12px;
     }
-    .qris-panel.show { display: block; }
+    th, td {
+      border: 1px solid #0a0a0a;
+      padding: 8px 10px;
+      text-align: left;
+      white-space: nowrap;
+    }
+    th {
+      background: #ffe600;
+      font-weight: 800;
+    }
+    td.amount {
+      text-align: right;
+      font-weight: 800;
+    }
     .out-box {
       margin-top: 12px;
       padding: 12px;
@@ -110,52 +128,19 @@
       font-size: 12px;
       white-space: pre-wrap;
       word-break: break-all;
-      max-height: 480px;
+      max-height: 440px;
       overflow: auto;
     }
   </style>
 </head>
 <body>
   <div class="wrap">
-    <h1>GOBIZ V7.1 • OAUTH2 CLIENT CREDENTIALS + QRIS V2 & V1 STATUS</h1>
+    <h1>GOBIZ V8 • HISTORY TRANSAKSI (PAKAI ACCESS TOKEN)</h1>
 
     <section class="card">
-      <h2>1A. Ambil Access Token OAuth2 Client Credentials (Wajib untuk API Payment Integration)</h2>
-      <div class="note-box green">
-        <strong>Sesuai Dokumentasi Resmi GoBiz:</strong> Endpoint <code>/integrations/payment/.../v2/transactions</code> wajib memakai token dari skema <code>go_auth_client_credentials(payment:transaction:write)</code> (Sandbox: <code>https://integration-goauth.gojekapi.com/oauth2/token</code> | Production: <code>https://accounts.go-jek.com/oauth2/token</code>).
-      </div>
-      <form id="form-oauth">
-        <div class="grid-2">
-          <div>
-            <label for="oauth-env-select">Environment OAuth2</label>
-            <select id="oauth-env-select">
-              <option value="sandbox" selected>Sandbox (integration-goauth.gojekapi.com)</option>
-              <option value="production">Production (accounts.go-jek.com)</option>
-            </select>
-          </div>
-          <div>
-            <label for="oauth-scope-input">Scope</label>
-            <input id="oauth-scope-input" type="text" value="payment:transaction:write payment:transaction:read" required />
-          </div>
-          <div>
-            <label for="oauth-client-id">Partner Client ID</label>
-            <input id="oauth-client-id" type="text" placeholder="Masukkan Client ID GoBiz Developer..." required />
-          </div>
-          <div>
-            <label for="oauth-client-secret">Partner Client Secret</label>
-            <input id="oauth-client-secret" type="password" placeholder="Masukkan Client Secret GoBiz Developer..." required />
-          </div>
-        </div>
-        <div class="row-btn">
-          <button type="submit">Ambil Token OAuth2 & Isi Otomatis</button>
-        </div>
-      </form>
-    </section>
-
-    <section class="card">
-      <h2>1B. Metode Tersimpan: Refresh Token Dashboard (gobiz_wrapped_data_goid_token)</h2>
-      <div class="note-box">
-        <strong>Catatan HTTP 403:</strong> Metode <code>gobiz_wrapped_data_goid_token</code> tetap tersimpan di sini untuk API Dashboard GoBiz, namun tokennya akan ditolak (<code>HTTP 403 Unauthorized</code>) jika dipakai pada endpoint <code>/integrations/payment/...</code>.
+      <h2>1. Ambil Access Token (Metode Tersimpan)</h2>
+      <div class="saved-note">
+        <strong>Metode Tersimpan:</strong> <code>gobiz_wrapped_data_goid_token</code> (POST <code>https://api.gobiz.co.id/goid/token</code>).
       </div>
       <form id="form-token">
         <div class="grid-2">
@@ -171,159 +156,121 @@
         <label for="refresh-token-input">Refresh Token</label>
         <textarea id="refresh-token-input" placeholder="Tempel refresh_token di sini..." required></textarea>
         <div class="row-btn">
-          <button type="submit" class="yellow">Refresh Token Dashboard</button>
+          <button type="submit">Ambil & Isi Access Token</button>
         </div>
       </form>
     </section>
 
     <section class="card">
-      <h2>2. Buat Pembayaran QRIS (POST /integrations/payment/outlets/{outlet_id}/v2/transactions)</h2>
-      <form id="form-create-qris">
-        <label for="access-token-input">Access Token (Bearer OAuth2 Client Credentials)</label>
-        <textarea id="access-token-input" placeholder="Otomatis terisi dari Langkah 1A, atau tempel access_token OAuth2 di sini..." required></textarea>
+      <h2>2. Cek History Transaksi Terbaru (POST /journals/search)</h2>
+      <form id="form-history">
+        <label for="access-token-input">Access Token (Bearer)</label>
+        <textarea id="access-token-input" placeholder="Otomatis terisi dari Langkah 1, atau tempel access_token di sini..." required></textarea>
 
-        <div class="grid-2">
+        <div class="grid-3">
           <div>
-            <label for="env-select">Environment API</label>
-            <select id="env-select">
-              <option value="sandbox" selected>Sandbox (https://api.sandbox.gobiz.co.id)</option>
-              <option value="production">Production (https://api.gobiz.co.id)</option>
+            <label for="merchant-id-input">Merchant / Outlet ID</label>
+            <input id="merchant-id-input" type="text" value="G224877212" />
+          </div>
+          <div>
+            <label for="size-input">Jumlah Data (size)</label>
+            <input id="size-input" type="number" value="10" min="1" max="100" />
+          </div>
+          <div>
+            <label for="from-input">Offset (from)</label>
+            <input id="from-input" type="number" value="0" min="0" />
+          </div>
+        </div>
+
+        <div class="grid-3">
+          <div>
+            <label for="start-date-input">Tanggal Mulai (WIB)</label>
+            <input id="start-date-input" type="date" />
+          </div>
+          <div>
+            <label for="end-date-input">Tanggal Akhir (WIB)</label>
+            <input id="end-date-input" type="date" />
+          </div>
+          <div>
+            <label for="status-filter-input">Status Transaksi</label>
+            <select id="status-filter-input">
+              <option value="">Semua Status</option>
+              <option value="SETTLEMENT">SETTLEMENT</option>
+              <option value="PENDING">PENDING</option>
+              <option value="FAILURE">FAILURE</option>
             </select>
           </div>
-          <div>
-            <label for="outlet-id-input">Outlet ID</label>
-            <input id="outlet-id-input" type="text" value="G224877212" required />
-          </div>
-          <div>
-            <label for="order-id-input">Order ID</label>
-            <input id="order-id-input" type="text" value="order-1234" required />
-          </div>
-          <div>
-            <label for="gross-amount-input">Gross Amount (IDR)</label>
-            <input id="gross-amount-input" type="number" value="3000" min="1" required />
-          </div>
         </div>
 
-        <label for="idempotency-input">Idempotency-Key (Maksimal 32 Karakter — kosongkan untuk auto-32-char)</label>
-        <input id="idempotency-input" type="text" maxlength="32" placeholder="Otomatis 32 karakter hex jika dikosongkan" />
-
-        <div class="grid-2">
-          <div>
-            <label for="item-id-input">Item SKU / ID</label>
-            <input id="item-id-input" type="text" value="SKU-000123" />
-          </div>
-          <div>
-            <label for="item-name-input">Item Name</label>
-            <input id="item-name-input" type="text" value="Item sample no.1" />
-          </div>
-          <div>
-            <label for="item-brand-input">Item Brand</label>
-            <input id="item-brand-input" type="text" value="sample brand" />
-          </div>
-          <div>
-            <label for="item-category-input">Item Category</label>
-            <input id="item-category-input" type="text" value="others" />
-          </div>
-        </div>
-
-        <div class="grid-2">
-          <div>
-            <label for="cust-first-input">Customer First Name</label>
-            <input id="cust-first-input" type="text" value="John" />
-          </div>
-          <div>
-            <label for="cust-last-input">Customer Last Name</label>
-            <input id="cust-last-input" type="text" value="Doe" />
-          </div>
-          <div>
-            <label for="cust-email-input">Customer Email</label>
-            <input id="cust-email-input" type="email" value="john@example.com" />
-          </div>
-          <div>
-            <label for="cust-phone-input">Customer Phone</label>
-            <input id="cust-phone-input" type="text" value="+628111000123" />
-          </div>
-        </div>
+        <label for="order-id-input">Filter Order ID (Opsional)</label>
+        <input id="order-id-input" type="text" placeholder="Contoh: QRIS-142026121107590279myEnYFudID" />
 
         <div class="row-btn">
-          <button type="submit">Buat QRIS V2</button>
-          <button id="btn-copy-qris" class="yellow" type="button">Salin QRIS String</button>
+          <button type="submit" class="blue">Cek History Transaksi</button>
+          <button type="button" id="btn-next-page" class="yellow">Halaman Berikutnya</button>
         </div>
       </form>
 
-      <div id="qris-panel" class="qris-panel">
-        <div id="qris-meta" style="margin-bottom:8px;"></div>
-        <label for="qris-string-box">QRIS String</label>
-        <textarea id="qris-string-box" readonly></textarea>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>No</th>
+              <th>Order ID</th>
+              <th>Status</th>
+              <th>Waktu</th>
+              <th>Issuer / Sumber</th>
+              <th>Amount</th>
+            </tr>
+          </thead>
+          <tbody id="tx-tbody">
+            <tr>
+              <td colspan="6">Belum ada data history transaksi.</td>
+            </tr>
+          </tbody>
+        </table>
       </div>
-    </section>
 
-    <section class="card">
-      <h2>3. Cek Status Transaksi (GET /integrations/payment/outlets/{outlet_id}/v1/transactions/{id})</h2>
-      <form id="form-check-qris">
-        <div class="grid-2">
-          <div>
-            <label for="check-outlet-id-input">Outlet ID</label>
-            <input id="check-outlet-id-input" type="text" value="G224877212" required />
-          </div>
-          <div>
-            <label for="check-tx-id-input">Transaction ID</label>
-            <input id="check-tx-id-input" type="text" placeholder="Otomatis terisi dari Langkah 2" required />
-          </div>
-        </div>
-        <div class="row-btn">
-          <button type="submit" class="blue">Cek Status Transaksi V1</button>
-        </div>
-      </form>
-
-      <div id="out-box" class="out-box">Siap. Gunakan Langkah 1A untuk mengambil token OAuth2 Client Credentials (payment:transaction:write), lalu buat QRIS di Langkah 2.</div>
+      <div id="out-box" class="out-box">Siap. Ambil access_token di Langkah 1 lalu klik "Cek History Transaksi".</div>
     </section>
   </div>
 
   <script>
     const accessTokenInput = document.getElementById('access-token-input');
-    const oauthEnvSelect = document.getElementById('oauth-env-select');
-    const envSelect = document.getElementById('env-select');
-    const outletIdInput = document.getElementById('outlet-id-input');
-    const checkOutletIdInput = document.getElementById('check-outlet-id-input');
-    const checkTxIdInput = document.getElementById('check-tx-id-input');
-    const qrisPanel = document.getElementById('qris-panel');
-    const qrisMeta = document.getElementById('qris-meta');
-    const qrisStringBox = document.getElementById('qris-string-box');
+    const fromInput = document.getElementById('from-input');
+    const sizeInput = document.getElementById('size-input');
+    const txTbody = document.getElementById('tx-tbody');
     const outBox = document.getElementById('out-box');
 
-    oauthEnvSelect.addEventListener('change', () => {
-      envSelect.value = oauthEnvSelect.value;
-    });
+    function formatCommaFromBack(val) {
+      const digits = String(val ?? 0).replace(/[^0-9-]/g, '');
+      if (!digits || digits === '-') return '0';
+      const sign = digits.startsWith('-') ? '-' : '';
+      const abs = digits.replace(/^-/, '');
+      return sign + abs.replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+    }
 
-    outletIdInput.addEventListener('input', () => {
-      checkOutletIdInput.value = outletIdInput.value;
-    });
-
-    document.getElementById('form-oauth').addEventListener('submit', async (e) => {
-      e.preventDefault();
-      const environment = oauthEnvSelect.value;
-      const scope = document.getElementById('oauth-scope-input').value.trim();
-      const client_id = document.getElementById('oauth-client-id').value.trim();
-      const client_secret = document.getElementById('oauth-client-secret').value.trim();
-
-      outBox.textContent = 'Mengambil access_token OAuth2 Client Credentials...';
-      try {
-        const res = await fetch('/api/oauth/token', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ environment, scope, client_id, client_secret })
-        });
-        const data = await res.json();
-        if (data.success && data.access_token) {
-          accessTokenInput.value = data.access_token;
-          envSelect.value = environment;
-        }
-        outBox.textContent = JSON.stringify(data, null, 2);
-      } catch (err) {
-        outBox.textContent = JSON.stringify({ success: false, error: err.message }, null, 2);
+    function renderRows(list) {
+      if (!Array.isArray(list) || list.length === 0) {
+        txTbody.innerHTML = '<tr><td colspan="6">Tidak ada transaksi ditemukan pada rentang tersebut.</td></tr>';
+        return;
       }
-    });
+      const startFrom = Number(fromInput.value) || 0;
+      txTbody.innerHTML = list.map((tx, idx) => {
+        const amt = tx.amount || formatCommaFromBack(tx.amount_raw);
+        const issuer = tx.qris_provider_aspi_issuer || tx.transaction_source || tx.payment_type || '-';
+        return `
+          <tr>
+            <td>${startFrom + idx + 1}</td>
+            <td><code>${tx.order_id || tx.id || '-'}</code></td>
+            <td><strong>${tx.transaction_status || '-'}</strong></td>
+            <td>${tx.transaction_time || '-'}</td>
+            <td>${issuer}</td>
+            <td class="amount">${amt}</td>
+          </tr>
+        `;
+      }).join('');
+    }
 
     document.getElementById('form-token').addEventListener('submit', async (e) => {
       e.preventDefault();
@@ -331,7 +278,7 @@
       const app_version = document.getElementById('app-version-input').value.trim();
       const refresh_token = document.getElementById('refresh-token-input').value.trim();
 
-      outBox.textContent = 'Mengambil access_token dashboard dengan metode tersimpan...';
+      outBox.textContent = 'Mengambil access_token dengan metode tersimpan...';
       try {
         const res = await fetch('/api/token', {
           method: 'POST',
@@ -348,111 +295,52 @@
       }
     });
 
-    document.getElementById('form-create-qris').addEventListener('submit', async (e) => {
-      e.preventDefault();
+    async function loadHistory() {
       const access_token = accessTokenInput.value.trim();
-      const environment = envSelect.value;
-      const outlet_id = outletIdInput.value.trim();
+      const merchant_id = document.getElementById('merchant-id-input').value.trim();
+      const from = Math.max(0, Number(fromInput.value) || 0);
+      const size = Math.max(1, Number(sizeInput.value) || 10);
+      const start_time = document.getElementById('start-date-input').value;
+      const end_time = document.getElementById('end-date-input').value;
+      const transaction_status = document.getElementById('status-filter-input').value;
       const order_id = document.getElementById('order-id-input').value.trim();
-      const gross_amount = Number(document.getElementById('gross-amount-input').value) || 3000;
-      const idempotency_key = document.getElementById('idempotency-input').value.trim();
 
-      const item_details = [
-        {
-          id: document.getElementById('item-id-input').value.trim() || 'SKU-000123',
-          price: gross_amount,
-          quantity: 1,
-          name: document.getElementById('item-name-input').value.trim() || 'Item sample no.1',
-          brand: document.getElementById('item-brand-input').value.trim() || 'sample brand',
-          category: document.getElementById('item-category-input').value.trim() || 'others',
-          merchant_name: null
-        }
-      ];
-
-      const customer_details = {
-        first_name: document.getElementById('cust-first-input').value.trim() || 'John',
-        last_name: document.getElementById('cust-last-input').value.trim() || 'Doe',
-        email: document.getElementById('cust-email-input').value.trim() || 'john@example.com',
-        phone: document.getElementById('cust-phone-input').value.trim() || '+628111000123'
-      };
-
-      qrisPanel.classList.remove('show');
-      outBox.textContent = 'Membuat transaksi QRIS V2...';
-
+      outBox.textContent = 'Mengecek history transaksi...';
       try {
-        const res = await fetch('/api/qris/create', {
+        const res = await fetch('/api/transactions/history', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({
             access_token,
-            environment,
-            outlet_id,
-            idempotency_key,
-            order_id,
-            gross_amount,
-            currency: 'IDR',
-            item_details,
-            customer_details,
-            metadata: {}
+            merchant_id,
+            from,
+            size,
+            start_time,
+            end_time,
+            transaction_status,
+            order_id
           })
         });
         const data = await res.json();
-
-        if (data.transaction_id) {
-          checkOutletIdInput.value = outlet_id;
-          checkTxIdInput.value = data.transaction_id;
+        if (data.success) {
+          renderRows(data.transactions || []);
         }
-
-        if (data.qris_string) {
-          qrisStringBox.value = data.qris_string;
-          const qrLinkHtml = data.qr_code_url
-            ? ` | QR URL: <a href="${data.qr_code_url}" target="_blank" rel="noreferrer">${data.qr_code_url}</a>`
-            : '';
-          qrisMeta.innerHTML = `<strong>ID:</strong> <code>${data.transaction_id}</code> | <strong>Status:</strong> <code>${data.status}</code>${qrLinkHtml}`;
-          qrisPanel.classList.add('show');
-        }
-
         outBox.textContent = JSON.stringify(data, null, 2);
       } catch (err) {
         outBox.textContent = JSON.stringify({ success: false, error: err.message }, null, 2);
       }
-    });
+    }
 
-    document.getElementById('form-check-qris').addEventListener('submit', async (e) => {
+    document.getElementById('form-history').addEventListener('submit', async (e) => {
       e.preventDefault();
-      const access_token = accessTokenInput.value.trim();
-      const environment = envSelect.value;
-      const outlet_id = checkOutletIdInput.value.trim();
-      const transaction_id = checkTxIdInput.value.trim();
-
-      outBox.textContent = 'Mengecek status transaksi QRIS V1...';
-      try {
-        const res = await fetch('/api/qris/status', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({
-            access_token,
-            environment,
-            outlet_id,
-            transaction_id
-          })
-        });
-        const data = await res.json();
-
-        if (data.qris_string) {
-          qrisStringBox.value = data.qris_string;
-          qrisMeta.innerHTML = `<strong>ID:</strong> <code>${data.transaction_id}</code> | <strong>Status:</strong> <code>${data.status}</code> | <strong>Settlement:</strong> <code>${data.settlement_at || 'null'}</code>`;
-          qrisPanel.classList.add('show');
-        }
-
-        outBox.textContent = JSON.stringify(data, null, 2);
-      } catch (err) {
-        outBox.textContent = JSON.stringify({ success: false, error: err.message }, null, 2);
-      }
+      await loadHistory();
     });
 
-    document.getElementById('btn-copy-qris').addEventListener('click', () => {
-      if (qrisStringBox.value) navigator.clipboard.writeText(qrisStringBox.value);
+    document.getElementById('btn-next-page').addEventListener('click', async () => {
+      const currentFrom = Math.max(0, Number(fromInput.value) || 0);
+      const stepSize = Math.max(1, Number(sizeInput.value) || 10);
+      fromInput.value = String(currentFrom + stepSize);
+      await loadHistory();
     });
   </script>
 </body>
