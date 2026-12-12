@@ -1,7 +1,7 @@
 {
-  "name": "gobiz-history-qris-v9-3",
-  "version": "9.3.0",
-  "description": "Login nomor telepon + OTP GoBiz, refresh access_token, cek history transaksi, generate QRIS bernominal + multi-fallback upload QR ke URL, dan dokumentasi REST API lengkap.",
+  "name": "gobiz-rest-api-console",
+  "version": "10.0.0",
+  "description": "GoBiz REST API: refresh access token, latest transaction history, QRIS string renderer, interactive developer documentation.",
   "main": "api/index.js",
   "scripts": {
     "start": "node api/index.js",
