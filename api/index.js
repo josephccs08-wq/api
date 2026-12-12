@@ -3,15 +3,9 @@ const express = require('express');
 const {
   DEFAULT_CLIENT_ID,
   DEFAULT_APP_VERSION,
-  DEFAULT_ENDPOINT,
-  SAVED_WINNING_METHOD,
   fetchAccessTokenOnly
 } = require('../lib/token');
-const {
-  HISTORY_ENDPOINT,
-  formatAmountDropTwoZeros,
-  fetchTransactionHistory
-} = require('../lib/history');
+const { fetchTransactionHistory } = require('../lib/history');
 const { generateDynamicQris } = require('../lib/qris');
 
 const app = express();
@@ -40,7 +34,7 @@ function extractBearer(req, src) {
 app.get('/api/health', (req, res) => {
   res.json({
     success: true,
-    version: '9.0.0',
+    version: '9.1.0',
     endpoints: {
       refresh_token: 'POST /api/token',
       history: 'GET|POST /api/transactions/history',

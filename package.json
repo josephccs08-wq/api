@@ -1,7 +1,7 @@
 {
   "name": "gobiz-history-qris-v9",
-  "version": "9.0.0",
-  "description": "Cek history transaksi GoBiz cukup dengan token dan pilihan rentang waktu (7 hari, 1 bulan, dll.), format amount hapus 2 nol belakang (2.000,00), generator QRIS dinamis dari string QR + nominal (CRC16 CCITT), dan dokumentasi REST API.",
+  "version": "9.1.0",
+  "description": "Ambil access_token baru dari refresh_token, cek history transaksi GoBiz cukup dengan token dan pilihan rentang waktu (7 hari, 1 bulan, hari ini, kustom), format amount hapus 2 nol belakang (2.000,00), generate QRIS bernominal dari string QR, dan dokumentasi REST API lengkap.",
   "main": "api/index.js",
   "scripts": {
     "start": "node api/index.js",
