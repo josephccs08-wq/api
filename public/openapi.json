@@ -1,0 +1,250 @@
+{
+  "openapi": "3.0.3",
+  "info": {
+    "title": "GoBiz REST API",
+    "version": "9.3.0",
+    "description": "Dokumentasi berdasarkan implementasi source yang disertakan. Integrasi tidak resmi untuk pengujian."
+  },
+  "servers": [
+    {
+      "url": "/"
+    }
+  ],
+  "paths": {
+    "/api/health": {
+      "get": {
+        "summary": "Health check",
+        "responses": {
+          "200": {
+            "description": "Status API"
+          }
+        }
+      }
+    },
+    "/api/auth/otp/request": {
+      "post": {
+        "summary": "Request OTP",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "phone_number"
+                ],
+                "properties": {
+                  "phone_number": {
+                    "type": "string"
+                  },
+                  "client_id": {
+                    "type": "string"
+                  },
+                  "app_version": {
+                    "type": "string"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Hasil permintaan OTP"
+          }
+        }
+      },
+      "get": {
+        "summary": "Request OTP (query parameters)",
+        "responses": {
+          "200": {
+            "description": "Hasil permintaan OTP"
+          }
+        }
+      }
+    },
+    "/api/auth/otp/verify": {
+      "post": {
+        "summary": "Verify OTP",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "phone_number",
+                  "otp_code"
+                ],
+                "properties": {
+                  "phone_number": {
+                    "type": "string"
+                  },
+                  "otp_code": {
+                    "type": "string"
+                  },
+                  "otp_token": {
+                    "type": "string"
+                  },
+                  "client_id": {
+                    "type": "string"
+                  },
+                  "app_version": {
+                    "type": "string"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Token autentikasi jika berhasil"
+          }
+        }
+      }
+    },
+    "/api/token": {
+      "post": {
+        "summary": "Refresh access token",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "refresh_token"
+                ],
+                "properties": {
+                  "refresh_token": {
+                    "type": "string"
+                  },
+                  "client_id": {
+                    "type": "string"
+                  },
+                  "app_version": {
+                    "type": "string"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Token baru"
+          }
+        }
+      }
+    },
+    "/api/transactions/history": {
+      "post": {
+        "summary": "Transaction history",
+        "parameters": [
+          {
+            "in": "header",
+            "name": "Authorization",
+            "schema": {
+              "type": "string"
+            },
+            "description": "Bearer access token"
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "access_token": {
+                    "type": "string"
+                  },
+                  "period": {
+                    "type": "string",
+                    "default": "7d"
+                  },
+                  "merchant_id": {
+                    "type": "string"
+                  },
+                  "from": {
+                    "type": "integer",
+                    "default": 0
+                  },
+                  "size": {
+                    "type": "integer",
+                    "default": 20
+                  },
+                  "start_time": {
+                    "type": "string"
+                  },
+                  "end_time": {
+                    "type": "string"
+                  },
+                  "app_version": {
+                    "type": "string"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Daftar transaksi"
+          }
+        }
+      }
+    },
+    "/api/qris/generate": {
+      "post": {
+        "summary": "Generate dynamic QRIS",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "qr_string",
+                  "amount"
+                ],
+                "properties": {
+                  "qr_string": {
+                    "type": "string"
+                  },
+                  "amount": {
+                    "type": "number"
+                  },
+                  "tip_or_fee": {
+                    "type": "number"
+                  },
+                  "auto_upload": {
+                    "type": "boolean",
+                    "default": true
+                  },
+                  "upload_provider": {
+                    "type": "string",
+                    "enum": [
+                      "litterbox",
+                      "catbox",
+                      "tmpfiles",
+                      "0x0",
+                      "filebin",
+                      "uguu"
+                    ]
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "QRIS payload, PNG data URL, dan info upload"
+          }
+        }
+      }
+    }
+  }
+}

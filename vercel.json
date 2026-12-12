@@ -6,6 +6,10 @@
       "destination": "/api/index.js"
     },
     {
+      "source": "/openapi.json",
+      "destination": "/public/openapi.json"
+    },
+    {
       "source": "/(.*)",
       "destination": "/public/index.html"
     }
